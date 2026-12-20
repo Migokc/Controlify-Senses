@@ -60,6 +60,12 @@ final class Effects {
         return ticks <= 70 ? 6 : 7;
     }
 
+    // Minecraft resolves block/entity interaction, cooldowns and hand priority first.
+    static Object activeStack(Object player) throws ReflectiveOperationException {
+        return (boolean)Access.call(player,"isUsingItem/m_6117_")
+                ? Access.call(player,"getUseItem/m_21211_") : null;
+    }
+
     private static Trigger resist(int force) {
         return force <= 0 ? OFF : new Trigger(0x21, 3, 9, Math.min(force, 7), 0);
     }

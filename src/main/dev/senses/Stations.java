@@ -6,7 +6,7 @@ import static dev.senses.Access.*;
 /** Optional local-only integration. No generated clicks, game actions or network messages. */
 public final class Stations {
     private static Object minecraft;
-    private static boolean screenOnGui;
+    private static boolean screenOnGui, windowActive;
     private static Object controlify;
     private static long previous, nextCue;
     private static boolean inputWarned, actionWarned;
@@ -15,6 +15,7 @@ public final class Stations {
 
     static void observe(Object game,boolean active) {
         minecraft=game;
+        windowActive=active;
         if (!active || (heldScreen!=null && heldScreen!=screen(game))) heldScreen=null;
         if (!active) previous=0;
     }
@@ -139,12 +140,26 @@ public final class Stations {
             case "Custom" -> switch(action) {
                 case "stir" -> new Cue(74,85);
                 case "chop","cut","carve" -> new Cue(176,54);
-                case "toss","turn" -> new Cue(95,132);
-                case "fill","scoop","water" -> new Cue(86,90);
-                case "lid","door","open","rack","tap" -> new Cue(138,65);
-                case "assemble","place","lay","take","pick","put","shape","season","skewer" -> new Cue(146,43);
+                case "toss","turn","throw" -> new Cue(95,132);
+                case "crank" -> new Cue(112,62);
+                case "press" -> new Cue(64,135);
+                case "pour","draw","draw_back","fill","scoop","water" -> new Cue(86,90);
+                case "lid","door","doors","open","rack","tap" -> new Cue(138,65);
+                case "store","fuel","offer","take_back","assemble","place","lay","take","pick","put","shape","season","skewer" -> new Cue(146,43);
                 default -> null;
             };
+            case "Sound" -> switch(action) {
+                case "minecraft:block.anvil.land","minecraft:block.anvil.place" -> new Cue(68,108);
+                case "minecraft:block.grindstone.use","minecraft:block.netherite_block.hit" -> new Cue(105,94);
+                case "minecraft:item.book.page_turn","minecraft:item.book.put",
+                     "minecraft:ui.loom.select_pattern","minecraft:ui.stonecutter.select_recipe" -> new Cue(175,35);
+                case "minecraft:block.enchantment_table.use","minecraft:block.amethyst_block.chime" -> new Cue(145,105);
+                case "minecraft:block.glass.hit","minecraft:block.glass.place" -> new Cue(192,40);
+                case "minecraft:block.wool.hit","minecraft:block.wool.place",
+                     "minecraft:block.wool.break" -> new Cue(88,42);
+                default -> null;
+            };
+            case "Menu" -> new Cue(152,37);
             case "SetControl" -> new Cue(128,38);
             case "Press" -> new Cue(164,47);
             case "Pour" -> new Cue(80,78);
@@ -153,11 +168,15 @@ public final class Stations {
         };
     }
 
-    public static void performed(Object station,Object action) {
+    public static void feedback(Object station,Object action,String type) {
         try {
-            if (Client.CONFIG.stations<=0 || !inStation() || !(boolean)call(station,"isFocused")) return;
-            String type=action.getClass().getSimpleName();
-            String id=type.equals("Custom")?(String)call(action,"action"):"";
+            if (!windowActive || Client.CONFIG.stations<=0 || Client.CONFIG.haptics<=0 || !inStation()
+                    || (station!=null && !(boolean)call(station,"isFocused"))) return;
+            String id=switch(type) {
+                case "Custom" -> (String)call(action,"action");
+                case "Sound" -> call(action,"getLocation/m_11660_/location").toString();
+                default -> "";
+            };
             Cue cue=cue(type,id);
             long now=System.nanoTime();
             if (cue==null || now<nextCue) return;

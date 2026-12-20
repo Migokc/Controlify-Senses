@@ -52,6 +52,7 @@ Upgrading from 0.1.0? Replace the old Senses jar. Music stays on your main audio
 | `mode`, `dots` | `Unchanged` | Lightbar animation and player LED pattern. Health mode reflects current health and the bar flashes on damage. |
 | `color`, `accent`, `brightness` | `#269CFF`, `#FF422D`, `0.55` | Base color, low-health color and lightbar intensity. |
 | `reverb` | `0.55` | Amount of the approximate reverb tail driven by Sound Physics Remastered. |
+| `keepFullscreen` | `true` | On Windows with GLFW, keep a fullscreen window from minimizing automatically when it loses focus. |
 | `triggers` | `true` | Apply adaptive trigger reports. Use false to let another mod handle triggers. |
 | `swapTriggers` | `false` | Default attack is R2 and use is L2. Enable this if you swapped those bindings. |
 | `debug` | `false` | Log matched sound IDs, routing and room values. |
@@ -68,19 +69,32 @@ Adjust **Menu trackpad** and **Cursor trail** in **Advanced → Senses → Contr
 
 Configured LEDs initialize on connection and retry after the startup animation. Choose **Advanced → Senses → Lightbar → Context**. During play the lightbar reflects health and damage. Inventory and storage are gray. Crafting, smithing and Diegesis stations are teal. Furnaces, smokers and blast furnaces pulse amber. Enchanting and brewing are purple. Pause blacks out only the lightbar. Other screens use your base color. Set **Player LEDs** separately.
 
-### Hands-On Delight and Diegesis
+### Hands-On mods and Diegesis
 
-Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mods separately. For [Hands-On Delight](https://modrinth.com/mod/handson-delight/) also install Farmer's Delight. Match all three to the same loader and Minecraft release. The cooking integration targets Forge 1.20.1 and NeoForge 1.21.1. Senses doesn't add these mods to the bundle.
+Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mods separately. Match the loader and Minecraft version for each dependency. None of the station mods are bundled.
+
+| Station add-on | Also install | Examples of feedback |
+| --- | --- | --- |
+| [Hands-On Vanilla](https://modrinth.com/mod/handson-vanilla) | No extra content mod | Slot changes, anvil hits, grindstone use, page turns and pattern selection |
+| [Hands-On Delight](https://modrinth.com/mod/handson-delight/) | Farmer's Delight | Stirring, cuts and skillet tosses |
+| [Hands-On Furniture](https://modrinth.com/mod/handson-furniture) | [MrCrayfish's Furniture Mod Refurbished](https://www.curseforge.com/minecraft/mc-mods/refurbished-furniture) and Framework | Doors, storage and controls |
+| [Hands-On Let's Do](https://modrinth.com/mod/handson-letsdo) | A supported Let's Do mod and its dependencies, for example Farm & Charm and Architectury | Turning a crank, pressing, drawing liquid and pouring |
 
 1. Open **Advanced → Senses** and leave **Station cursor** on. The Controlify virtual mouse can be used with the stick alone. To add motion, try **Station gyro** at **35%** and save. It defaults to zero and requires a controller with gyro available to Controlify.
 2. Open a Diegesis station in its focused view. Use Controlify's virtual mouse click binding to grab or use a tool. Move the stick for broad placement, then rotate the pad in small circles to stir or guide the knife along a marked cut. Release the binding to let go. Gyro only moves the cursor in the focused station screen.
 3. Adjust **Station feedback** to feel stirring, cuts, skillet tosses, pouring and controls. Each station determines which actions it reports. Additional mods using Diegesis' shared screen inherit the cursor. Custom gestures need a recognized action for feedback.
 
+### Returning to Minecraft on Windows
+
+**Advanced → Senses → Keep fullscreen** changes the [GLFW auto-iconify setting](https://www.glfw.org/docs/3.3/window_guide.html#window_attribs) while fullscreen. Turn it off to restore automatic minimization. Other applications can still take focus. Senses never switches focus back or changes the game’s pause setting.
+
+USB speaker and grip audio reopen when you return after at least three seconds away. A missing four-channel device, failed write or stalled queue triggers a retry every two seconds. Senses waits for one matching DualSense audio device and leaves other audio outputs alone. If the issue persists, check the log for `USB audio retry` and `Quad audio: true` after reconnecting.
+
 ## What to try
 
 * Walk on wool, gravel, wood and stone. Short sounds use the decoded sample Minecraft selected, including resource-pack variations, with pitch, gain, alternating grip emphasis and low-frequency filtering. Install [Presence Footsteps Forge](https://modrinth.com/mod/presence-footsteps-forge) separately on a compatible version. Both `presencefootsteps` and `presencefootstepsmono` are recognized.
 * Compare the same block with a fist, a pickaxe and an enchanted pickaxe. Mining resistance begins only while the attack trigger is pressed and Minecraft is breaking the targeted block. Each eligible hit and break starts its own waveform. Instant, creative and unbreakable targets get no mining force.
-* Draw a bow for a second, charge and fire a crossbow, then hold and throw a trident. Expect a draw ramp and full-draw cue, a load ramp and loaded detent, and a ready pulse respectively. Shields, swords, axes, maces and spears also have profiles. Weapon sounds drive the grips.
+* Equip an offhand shield. Eat, open a chest or trade with a villager. The use trigger stays free until the shield actually rises. A bow, crossbow, trident or spear also needs active item use. A loaded crossbow fired instantly has no sustained use phase. Axe, sword, mace and spear attack profiles are independent of the use trigger.
 * With [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) installed, compare a tunnel to a field. Senses reads the source's four reverb sends, direct gain and direct cutoff. The controller gets a filtered approximation. The original OpenAL mix stays intact.
 * Compare fall damage, drowning and fire damage in a test world. Listen for the actual clips and feel the impact pulse. Check the inventory still has its normal feedback. Compare leaves, bare-hand stone and a pickaxe on the same stone.
 * Glide with an elytra and accelerate to feel wind build in the grips. Nearby explosions, firework blasts, thunder and lightning impacts follow the selected sound clips with distance falloff. Sound-based effects depend on the corresponding game audio being enabled.
@@ -103,9 +117,11 @@ python build.py probe
 
 Run the hardware checks only with a controller you intend to test. The optional commands `python build.py bluetooth-test` and `python build.py grip-test` send real effects to a paired Bluetooth controller. The first plays two notes followed by a pulse. The second sends two pulses with the speaker disabled.
 
-The build checks SHA-256 hashes for compile dependencies and the Windows SDL and Opus runtimes, compiles both loader adapters and assembles 14 upstream bundles and packs. Run `python forge1211.py` to add the Forge 1.21.1 port after [preparing its build dependencies](port/forge1211/README.md). Run `python tools/check_selection.py` to exercise the real JarJar dependency selectors on the built jars. Dependencies are cached under `.work`. The test runner uses Java assertions with `-ea` so the PCM and report checks run without a game, hardware, or an additional test framework. The optional Windows probe initializes SDL, checks for one Sony pad and one quad endpoint, and opens a silent stream when both exist. It sends no speaker or trigger commands. Java 25 may print a native access warning for JNA.
+The build checks SHA-256 hashes for compile dependencies and the Windows SDL and Opus runtimes, compiles both loader adapters and assembles 14 upstream bundles and packs. Run `python forge1211.py` to add the Forge 1.21.1 port after [preparing its build dependencies](port/forge1211/README.md). Run `python tools/check_selection.py` to exercise the real JarJar dependency selectors on the built jars. Dependencies are cached under `.work`. The test runner uses Java assertions with `-ea` so the PCM and report checks run without a game, hardware, or an additional test framework. The optional Windows probe initializes SDL, checks for one Sony pad and one quad endpoint, and opens a silent stream when both exist. It simulates 3.2 seconds of focus loss and checks audio availability on return. It sends no speaker or trigger commands. Java 25 may print a native access warning for JNA.
 
 [TransformCheck](tools/TransformCheck.java) is an additional offline integration test. See [the runner](tools/transform.py) for inputs. It applies Sponge Mixin to actual client, loader and optional sound-mod bytecode without starting a world. Game jars are local test inputs and are never packaged.
+
+In 0.4.3-alpha, a Forge 47.4.10 client on 1.20.1 loaded Hands-On Vanilla 1.5.0, Furniture 1.4.0, Let's Do 1.3.2 and Delight 1.9.1 together with Diegesis 1.0.0-beta.28. The launch verified the station hooks and a reversible GLFW attribute change. A separate silent USB probe reopened the DualSense quad stream after simulated focus loss. Actual focus interruptions, station interactions and physical effects need gameplay testing.
 
 In 0.4.2-alpha an isolated Forge 1.21.1 integrated server received simulated bow pressures. The half-power shot measured 1.50 blocks per tick, a regular full draw 2.99, and a full-pressure five-tick shot 0.57. Disabling the server option restored a vanilla shot at 3.02 for the same half-pressure test. These checks used simulated pressure. Dedicated network play and physical input still need testing.
 

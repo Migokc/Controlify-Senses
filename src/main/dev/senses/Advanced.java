@@ -107,6 +107,7 @@ public final class Advanced {
 
     private OptionGroup controls() {
         return OptionGroup.createBuilder().name(text("Senses  /  Controls & vibration"))
+            .option(option("Keep fullscreen","Prevent automatic minimization when a Windows GLFW fullscreen window loses focus. Turn off to restore normal minimization.",s->s.keepFullscreen,(s,v)->s.keepFullscreen=v,TickBoxControllerBuilder::create))
             .option(option("Menu trackpad","Touch anywhere on the pad to point at the corresponding spot on the entire screen. Lift and use the D-pad to resume navigation.",s->s.trackpad>0,(s,v)->s.trackpad=v?1:0,TickBoxControllerBuilder::create))
             .option(option("Cursor trail","Fade a copy of the touch cursor from each frame over 125 ms.",s->s.trail,(s,v)->s.trail=v,TickBoxControllerBuilder::create))
             .option(option("Analog bow","Limit bow draw with the use trigger when the server supports it. Full draw still takes time.",s->s.analogBow,(s,v)->s.analogBow=v,TickBoxControllerBuilder::create))

@@ -11,6 +11,7 @@ public final class Client {
     static volatile State state = IDLE;
     private static Device device;
     private static boolean disabled;
+    private static long retryAt;
     static float usePressure() {
         return device==null || disabled ? 0 : device.trigger(true);
     }
@@ -83,7 +84,9 @@ public final class Client {
     }
 
     public static void tick(Object mc) {
-        if (disabled) return;
+        Fullscreen.update(mc,CONFIG.keepFullscreen);
+        if (disabled && System.nanoTime()-retryAt<0) return;
+        disabled=false;
         try {
             boolean focused=(boolean)call(mc,"isWindowActive/m_91302_");
             Stations.observe(mc,focused);
@@ -152,7 +155,8 @@ public final class Client {
                     coordinate(player,2,false), mining, audio);
         } catch (IOException | ReflectiveOperationException | RuntimeException | LinkageError e) {
             disabled = true;
-            Device.log("Client integration disabled for this session: " + e);
+            retryAt=System.nanoTime()+10_000_000_000L;
+            Device.log("Client integration interrupted, retrying in 10s: " + e);
             shutdown();
         }
     }
@@ -176,25 +180,24 @@ public final class Client {
         progress=Effects.miningProgress(progress,mining,device.trigger(false));
         Object main = call(player,"getMainHandItem/m_21205_");
         String hand = item(main);
-        boolean using = (boolean)call(player,"isUsingItem/m_6117_");
-        Object stack = using ? call(player,"getUseItem/m_21211_") : main;
-        String use = using ? item(stack) : hand;
-        if (!using && !(use.endsWith("bow") || use.endsWith("trident") || use.endsWith("shield") || use.endsWith("spear"))) {
-            stack = call(player,"getOffhandItem/m_21206_");
-            use = item(stack);
-        }
-        int ticks = using ? (int)call(player,"getTicksUsingItem/m_21252_") : 0;
+        Object stack = Effects.activeStack(player);
+        String use = stack==null ? "" : item(stack);
+        int ticks = stack==null ? 0 : (int)call(player,"getTicksUsingItem/m_21252_");
         if (state.enabled && CONFIG.haptics > 0 && ticks > previousUseTicks) {
             if (ticks == 20 && use.endsWith("bow") && !use.endsWith("crossbow")) MIXER.cue(132,45);
             if (ticks == 10 && use.endsWith("trident")) MIXER.cue(82,80);
         }
         previousUseTicks = ticks;
-        boolean charged = use.endsWith("crossbow") &&
-                (boolean)call(call(stack,"getItem/m_41720_"),"isCharged/m_40932_",stack);
+        boolean charged=false;
+        if (use.endsWith("crossbow")) {
+            try { charged=(boolean)call(call(stack,"getItem/m_41720_"),"isCharged/m_40932_",stack); }
+            catch (NoSuchMethodException ignored) { /* Custom crossbows can use other charge APIs. */ }
+        }
         return Effects.profile(hand, use, ticks, charged, progress, CONFIG.mining);
     }
 
     public static void shutdown() {
+        Fullscreen.restore();
         Trackpad.reset();
         BowInput.clear();
         state = IDLE;

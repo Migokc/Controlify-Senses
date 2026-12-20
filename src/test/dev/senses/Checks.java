@@ -19,7 +19,25 @@ public final class Checks {
         public String getDescriptionId() { return "item.minecraft.bow"; }
     }
 
+    public static final class UsePlayer {
+        Object using;
+        public boolean isUsingItem() { return using!=null; }
+        public Object getUseItem() { return using; }
+        public Object getOffhandItem() { throw new AssertionError("idle shield must be ignored"); }
+    }
+
     public static void main(String[] args) throws Exception {
+        UsePlayer usePlayer=new UsePlayer();
+        assert Effects.activeStack(usePlayer)==null;
+        for(String active : List.of("bread","shield","bow","crossbow","trident","spear")) {
+            usePlayer.using=active;
+            assert Effects.activeStack(usePlayer)==active;
+            var pair=Effects.profile("iron_axe",active,5,false,0);
+            assert pair.attack().mode()==0x25;
+            assert pair.use().equals(Effects.OFF)==active.equals("bread");
+        }
+        assert Effects.profile("shield","",0,false,0).equals(Effects.FREE);
+        UsbChecks.run();
         WirelessChecks.run();
         TouchPath trail=new TouchPath();
         for(int i=0;i<5000;i++) trail.frame(42,19,i*1000L);
@@ -90,10 +108,18 @@ public final class Checks {
         Settings touchSettings=new Settings();
         touchSettings.trackpad=.2f;
         touchSettings.trail=false;
+        assert touchSettings.keepFullscreen;
+        touchSettings.keepFullscreen=false;
         Settings copySettings=new Settings();
         copySettings.load(touchSettings.values());
+        assert !copySettings.keepFullscreen;
         assert !copySettings.trail && copySettings.trackpad==.2f;
         System.out.println("Trackpad absolute motion, lift, per-frame fade, capacity and settings passed");
+        for(String id : List.of("store","door","doors","crank","press","draw","draw_back",
+                "pour","fuel","offer","throw","take_back")) assert Stations.cue("Custom",id)!=null : id;
+        assert Stations.cue("Sound","minecraft:block.anvil.land").ms()>Stations.cue("Sound","minecraft:item.book.page_turn").ms();
+        assert Stations.cue("Sound","minecraft:block.fire.ambient")==null;
+        assert Stations.cue("Menu","")!=null;
         assert Stations.cue("Custom","stir") != null;
         assert Stations.cue("Custom","chop").hz() > Stations.cue("Custom","stir").hz();
         assert Stations.cue("Custom","toss").ms() > Stations.cue("Custom","cut").ms();

@@ -100,7 +100,8 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
         targets.put(events+"PlayStreamingSourceEvent",1);
         if (args.length > 1) targets.put("com.sonicether.soundphysics.SoundPhysics",1);
         if (service.getResourceAsStream("com/pockyl/diegesis/impl/client/ClientStation.class")!=null) {
-            targets.put("com.pockyl.diegesis.impl.client.ClientStation",1);
+            targets.put("com.pockyl.diegesis.impl.client.ClientStation",3);
+            targets.put("com.pockyl.diegesis.impl.client.menu.MenuSession",1);
             targets.put("com.pockyl.diegesis.impl.client.focus.FocusInput",2);
         }
         String base="dev.isxander.controlify.";
@@ -127,8 +128,10 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
                 if (insn instanceof MethodInsnNode call && call.name.contains("senses$")) calls++;
             if (calls < entry.getValue()) throw new AssertionError(name+" injections: "+calls);
             if (name.endsWith(".VirtualMouseHandler")) verifyMouse(node);
-            if (name.endsWith(".ClientStation") && node.methods.stream().noneMatch(m -> m.name.contains("senses$held")))
-                throw new AssertionError("Diegesis pointer hold missing");
+            if (name.endsWith(".ClientStation"))
+                for (String hook : List.of("held","performed","stationSound"))
+                    if (node.methods.stream().noneMatch(m -> m.name.contains("senses$"+hook)))
+                        throw new AssertionError("Diegesis hook missing: "+hook);
             System.out.println(name+" injections: "+calls);
         }
     }

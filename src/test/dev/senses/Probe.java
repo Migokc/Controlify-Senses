@@ -37,9 +37,19 @@ public final class Probe {
                 }
                 Device.log("Bluetooth preview finished");
             } else if (device.findPad() != 0 && device.findAudio() != 0) {
-                if (!device.tick(Effects.FREE,true) || !device.tick(Effects.FREE,true))
+                for (int i=0;i<60 && !device.tick(Effects.FREE,true);i++) Thread.sleep(50);
+                if (!device.tick(Effects.FREE,true))
                     throw new IllegalStateException("Audio device failed: " + device.sdl.SDL_GetError());
                 Device.log("Silent quad stream opened");
+                device.hdFocus(false);
+                device.tick(Effects.FREE,false);
+                Thread.sleep(3200);
+                device.hdFocus(true);
+                // The worker owns the stream. Allow it to service the focus event before checking.
+                Thread.sleep(150);
+                for (int i=0;i<60 && !device.tick(Effects.FREE,true);i++) Thread.sleep(50);
+                if (!device.tick(Effects.FREE,true)) throw new IllegalStateException("USB audio did not recover");
+                Device.log("Silent quad stream ready after focus recovery");
             }
         }
     }

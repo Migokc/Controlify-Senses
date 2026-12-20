@@ -20,11 +20,10 @@ public final class BowInput {
             if (player==null || !Client.CONFIG.analogBow || Stations.screen(mc)!=null ||
                     !(boolean)call(mc,"isWindowActive/m_91302_")) { clear(); return; }
             boolean using=(boolean)call(player,"isUsingItem/m_6117_");
-            if (using ? !BowDraw.bow(call(player,"getUseItem/m_21211_")) :
-                    !BowDraw.bow(call(player,"getMainHandItem/m_21205_")) &&
-                    !BowDraw.bow(call(player,"getOffhandItem/m_21206_"))) { clear(); return; }
+            // Never hold the use binding on behalf of a bow while Minecraft is resolving a click.
+            if (!using || !BowDraw.bow(call(player,"getUseItem/m_21211_"))) { clear(); return; }
             Object listener=call(mc,"getConnection/m_91403_");
-            if (player!=owner || listener!=connection || !using) clear();
+            if (player!=owner || listener!=connection) clear();
             int position=Math.round(100*Client.usePressure());
             if (position<8) { down=false; return; }
             if (!BowNetwork.supported(listener)) { clear(); return; }

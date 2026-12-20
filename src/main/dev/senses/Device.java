@@ -49,7 +49,8 @@ final class Device implements AutoCloseable {
     private final Mixer mixer;
     private final boolean shared;
     private final boolean audio;
-    private Pointer pad, stream;
+    private Pointer pad;
+    private UsbAudio usb;
     private String bluetoothPath;
     private WirelessAudio wireless;
     private boolean wirelessTried;
@@ -61,7 +62,7 @@ final class Device implements AutoCloseable {
     private Thread writer;
     volatile float master = 1;
     private volatile boolean running;
-    private volatile boolean failed;
+
 
     Device(Settings config, Mixer mixer) throws IOException {
         if (!Platform.isWindows() || !System.getProperty("os.arch").equals("amd64"))
@@ -88,7 +89,20 @@ final class Device implements AutoCloseable {
         log((shared ? "Shared" : "Bundled") + " SDL3 initialized. Audio subsystem: " + audio);
     }
 
-    static void log(String text) { System.out.println("[Controlify Senses] " + text); }
+    // Forge does not always forward stdout from a native worker to latest.log.
+    private static final java.util.function.Consumer<String> LOGGER=logger();
+    private static java.util.function.Consumer<String> logger() {
+        try {
+            Object logger=Class.forName("org.slf4j.LoggerFactory").getMethod("getLogger",String.class)
+                    .invoke(null,"Controlify Senses");
+            var info=Class.forName("org.slf4j.Logger").getMethod("info",String.class);
+            return message -> {
+                try { info.invoke(logger,message); }
+                catch (ReflectiveOperationException e) { System.out.println(message); }
+            };
+        } catch (ReflectiveOperationException | LinkageError e) { return System.out::println; }
+    }
+    static void log(String text) { LOGGER.accept("[Controlify Senses] "+text); }
     private int[] devices(boolean pads) {
         int[] count = {0};
         Pointer ptr = pads ? sdl.SDL_GetGamepads(count) : sdl.SDL_GetAudioPlaybackDevices(count);
@@ -136,23 +150,13 @@ final class Device implements AutoCloseable {
             log("Bluetooth DualSense detected. Audio mode: "+config.bluetooth);
             return;
         }
-        int audioId = findAudio();
-        if (audioId != 0) {
-            // SDL_AudioSpec has three 32-bit fields: S16LE, quad, 48 kHz.
-            stream = sdl.SDL_OpenAudioDeviceStream(audioId, new int[]{0x8010,4,Mixer.RATE}, null, null);
-            if (stream != null && sdl.SDL_ResumeAudioStreamDevice(stream) == 0) {
-                sdl.SDL_DestroyAudioStream(stream);
-                stream = null;
-            }
-            if (stream != null) {
-                running = true;
-                failed = false;
-                writer = new Thread(this::pump, "Senses PCM");
-                writer.setDaemon(true);
-                writer.start();
-            }
-        }
-        log("DualSense opened. Quad audio: " + (stream != null));
+        if (audio) {
+            usb=new UsbAudio(sdl,this::findAudio,mixer);
+            running=true;
+            writer=new Thread(this::pump,"Senses PCM");
+            writer.setDaemon(true);
+            writer.start();
+        } else log("USB DualSense opened without SDL audio");
     }
 
     static boolean isBluetooth(int state,String path) {
@@ -195,6 +199,7 @@ final class Device implements AutoCloseable {
     }
 
     void hdFocus(boolean focused) {
+        if (usb!=null) usb.focus(focused,System.nanoTime()/1_000_000);
         if (wireless!=null) wireless.hdFocus(focused);
     }
 
@@ -224,24 +229,20 @@ final class Device implements AutoCloseable {
     }
 
     private void pump() {
-        short[] samples = new short[Mixer.FRAMES * 4];
-        try {
+        try (UsbAudio output=usb) {
             while (running) {
-                int queued = sdl.SDL_GetAudioStreamQueued(stream);
-                if (queued < 0) break;
-                if (queued >= samples.length * 2 * 4) {
-                    LockSupport.parkNanos(2_000_000);
-                    continue;
-                }
-                mixer.render(samples, config, active ? master : 0);
-                if (sdl.SDL_PutAudioStreamData(stream, samples, samples.length * 2) == 0) break;
+                long now=System.nanoTime()/1_000_000;
+                boolean wait;
+                try { wait=output.step(now,config,active ? master : 0); }
+                catch (RuntimeException e) { wait=output.retry(now,e.toString()); }
+                if (wait) LockSupport.parkNanos(output.ready ? 2_000_000L : 50_000_000L);
             }
-        } finally { failed = true; }
+        }
     }
 
     private boolean poll(boolean needed) {
         if (!shared) sdl.SDL_UpdateGamepads();
-        if (pad != null && (failed || sdl.SDL_GamepadConnected(pad) == 0)) disconnect();
+        if (pad != null && sdl.SDL_GamepadConnected(pad) == 0) disconnect();
         if (pad == null && needed && --cooldown <= 0) {
             cooldown = 40;
             connect();
@@ -280,7 +281,8 @@ final class Device implements AutoCloseable {
         if (stationActive) pauseAudio();
         active = true;
         boolean bt=wirelessReady();
-        boolean speaker = (stream != null && config.speaker > 0) || (bt && wireless.speaker(config));
+        boolean quad = usb!=null && usb.ready;
+        boolean speaker = (quad && config.speaker > 0) || (bt && wireless.speaker(config));
         byte[] report = effect.report(config.swap, speaker, routed && !speaker);
         // On Bluetooth the subpacket tag selects the speaker. Enable noise cancellation.
         if (bt && speaker) report[7]=0x08;
@@ -291,7 +293,7 @@ final class Device implements AutoCloseable {
         if (!send(report)) return false;
         routed = speaker;
         if (bt) wireless.update(config,master);
-        return stream != null || bt;
+        return quad || bt;
     }
 
     private boolean send(byte[] report) {
@@ -339,6 +341,7 @@ final class Device implements AutoCloseable {
         release();
         running = false;
         if (writer != null) {
+            LockSupport.unpark(writer);
             boolean interrupted = false;
             while (writer.isAlive()) {
                 try { writer.join(); } catch (InterruptedException e) { interrupted = true; }
@@ -346,15 +349,14 @@ final class Device implements AutoCloseable {
             if (interrupted) Thread.currentThread().interrupt();
             writer = null;
         }
-        if (stream != null) sdl.SDL_DestroyAudioStream(stream);
+        usb=null;
         if (wireless!=null) wireless.close();
         wireless=null;
         bluetoothPath=null;
         wirelessTried=false;
         mixer.clear();
         if (pad != null) sdl.SDL_CloseGamepad(pad);
-        stream = pad = null;
-        failed = false;
+        pad = null;
     }
 
     public void close() {

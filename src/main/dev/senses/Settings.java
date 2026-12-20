@@ -10,7 +10,7 @@ final class Settings {
     private static final Path FILE = Path.of("config","controlify-senses.properties");
     volatile float haptics=.48f, speaker=.24f, reverb=.55f, bass=.5f, sharpness=.5f;
     volatile float stations=.8f, stationGyro=0;
-    volatile boolean stationCursor=true;
+    volatile boolean stationCursor=true, keepFullscreen=true;
     volatile float trackpad=1;
     volatile float flight=.55f,blasts=.85f,lightning=.80f;
     volatile boolean trail=true, analogBow=true;
@@ -48,6 +48,7 @@ final class Settings {
         blocks=gain(p,"blocks",blocks);
         stations=gain(p,"stations",stations);
         stationGyro=gain(p,"stationGyro",stationGyro);
+        keepFullscreen=Boolean.parseBoolean(p.getProperty("keepFullscreen","true"));
         stationCursor=Boolean.parseBoolean(p.getProperty("stationCursor","true"));
         trackpad=gain(p,"trackpad",trackpad);
         analogBow=Boolean.parseBoolean(p.getProperty("analogBow","true"));
@@ -74,6 +75,7 @@ final class Settings {
         Properties p=new Properties();
         p.setProperty("stations",""+stations);
         p.setProperty("stationGyro",""+stationGyro);
+        p.setProperty("keepFullscreen",""+keepFullscreen);
         p.setProperty("stationCursor",""+stationCursor);
         p.setProperty("trackpad",""+trackpad);
         p.setProperty("analogBow",""+analogBow);

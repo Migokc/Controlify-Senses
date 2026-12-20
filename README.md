@@ -14,7 +14,7 @@ Walk from wool onto gravel and feel the change in the grips. Mine stone with you
 | Feature | In Minecraft |
 | --- | --- |
 | HD haptics | Feel individual footsteps, mining hits, damage, swimming strokes, thrown items and ender pearl arrivals. Elytra wind builds with speed. Blasts and thunder fade with distance. |
-| Adaptive triggers | Mining resistance starts when you break a block and accounts for your tool. Bows, crossbows, tridents and shields have distinct trigger effects. |
+| Adaptive triggers | Mining resistance starts when you break a block and accounts for your tool. Shields and ranged weapons resist only while Minecraft is using the item. |
 | Controller speaker | Hear player sounds such as taking damage, landing and equipping armor. Music stays on your usual audio device. |
 | Lightbar and player LEDs | Follow health while playing, switch to gray in inventory or pulsing amber at a furnace, and darken the lightbar on pause. Set the player LEDs separately. |
 | Touchpad | Point anywhere on the pad to reach the corresponding spot on the screen. Touch works even in menus where Controlify's virtual mouse is disabled. The fading cursor trail is optional. |
@@ -64,7 +64,7 @@ Hold L2 halfway to cap a shot at 50% power. Squeezing fully still takes the usua
 
 - [Presence Footsteps](https://modrinth.com/mod/presence-footsteps-forge) supplies extra footstep sounds for the grips.
 - [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) supplies room and filtering data for an approximation of the game's reverb.
-- [Hands-On Delight](https://modrinth.com/mod/handson-delight/) and [Diegesis](https://modrinth.com/mod/pyljrXOa) add station interactions such as stirring, cutting and tossing. Try **Station gyro** at 35% to guide the cursor with the controller. [Station setup](GUIDE.md#hands-on-delight-and-diegesis)
+- [Diegesis](https://modrinth.com/mod/pyljrXOa) stations support the virtual cursor, optional gyro and grip feedback in Hands-On Delight, Vanilla, Furniture and Let's Do. [Station setup and dependencies](GUIDE.md#hands-on-mods-and-diegesis)
 
 Install these mods separately on compatible versions.
 
