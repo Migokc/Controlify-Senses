@@ -1,7 +1,7 @@
 """Verify dependency resolution on real bundle contents using Forge/NeoForge JarJar."""
 from pathlib import Path
 import json, hashlib, os, subprocess, sys
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 os.chdir(Path(__file__).resolve().parents[1])
 sys.path.insert(0,str(Path.cwd()))
@@ -22,7 +22,9 @@ for version, pattern in [('0.3.19','*-1.20.1-forge.jar'),('0.3.26','*-1.21.1-for
         path = Path('.work')/name
         if not path.exists():
             path.parent.mkdir(exist_ok=True,parents=True)
-            with urlopen(url, timeout=90) as response:
+            print('Downloading', name, flush=True)
+            request = Request(url, headers={'User-Agent': 'ControlifySenses-build/' + VERSION})
+            with urlopen(request, timeout=90) as response:
                 data = response.read()
             if hashlib.sha256(data).hexdigest() != digest:
                 raise ValueError(name)
