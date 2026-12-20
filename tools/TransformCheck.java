@@ -104,6 +104,8 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
             targets.put("com.pockyl.diegesis.impl.client.menu.MenuSession",1);
             targets.put("com.pockyl.diegesis.impl.client.focus.FocusInput",2);
         }
+        if (service.getResourceAsStream("com/pockyl/handson_fishing/client/tackle/WaterCues.class")!=null)
+            targets.put("com.pockyl.handson_fishing.client.tackle.WaterCues",1);
         String base="dev.isxander.controlify.";
         for (String prefix: List.of("", "impl.")) {
             String factory=base+prefix+"gui.screen.ControllerConfigScreenFactory";

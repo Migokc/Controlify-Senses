@@ -66,7 +66,7 @@ final class Effects {
                 ? Access.call(player,"getUseItem/m_21211_") : null;
     }
 
-    private static Trigger resist(int force) {
+    static Trigger resist(int force) {
         return force <= 0 ? OFF : new Trigger(0x21, 3, 9, Math.min(force, 7), 0);
     }
 

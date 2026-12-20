@@ -38,6 +38,7 @@ public final class Client {
     private static Object master;
     private static boolean masterUnavailable;
     private static int previousUseTicks;
+    static final Fishing FISHING=new Fishing();
     static final Pearls PEARLS = new Pearls();
 
     public static void relocated() {
@@ -99,6 +100,7 @@ public final class Client {
             if (previewTicks > 0 && focused
                     && !(boolean)call(field(mc,"mouseHandler/f_91067_"),"isMouseGrabbed/m_91600_")) {
                 state = IDLE;
+                FISHING.reset();
                 if (device == null) device = new Device(CONFIG,MIXER);
                 if (previewTicks == 60) device.tick(Effects.FREE,false);
                 device.config = preview;
@@ -123,6 +125,7 @@ public final class Client {
                     || !(boolean)call(field(mc,"mouseHandler/f_91067_"),"isMouseGrabbed/m_91600_")
                     || !(boolean)call(player,"isAlive/m_6084_") || (boolean)call(player,"isSpectator/m_5833_")) {
                 state = IDLE;
+                FISHING.reset();
                 previousUseTicks = 0;
                 damage.reset();
                 PEARLS.reset();
@@ -193,10 +196,11 @@ public final class Client {
             try { charged=(boolean)call(call(stack,"getItem/m_41720_"),"isCharged/m_40932_",stack); }
             catch (NoSuchMethodException ignored) { /* Custom crossbows can use other charge APIs. */ }
         }
-        return Effects.profile(hand, use, ticks, charged, progress, CONFIG.mining);
+        return FISHING.update(mc,player,stack,ticks,Effects.profile(hand,use,ticks,charged,progress,CONFIG.mining));
     }
 
     public static void shutdown() {
+        FISHING.reset();
         Fullscreen.restore();
         Trackpad.reset();
         BowInput.clear();

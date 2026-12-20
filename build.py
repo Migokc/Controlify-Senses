@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
 CACHE = Path('.work')
 OUT = Path('dist')
-VERSION = '0.4.3-alpha'
+VERSION = '0.4.4-alpha'
 INPUTS = {
     'opus.zip': ('https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl-opus/3.4.3/lwjgl-opus-3.4.3-natives-windows.jar', 'fc0e9d025c768912326799f0c3735cfd17ee0626507dbbb0e72bb6131e2baecc'),
     'guava.jar': ('https://repo.maven.apache.org/maven2/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar', 'bc65dea7cfd9e4dacf8419d8af0e741655857d27885bb35d943d7187fc3a8fce'),

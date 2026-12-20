@@ -64,7 +64,7 @@ Hold L2 halfway to cap a shot at 50% power. Squeezing fully still takes the usua
 
 - [Presence Footsteps](https://modrinth.com/mod/presence-footsteps-forge) supplies extra footstep sounds for the grips.
 - [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) supplies room and filtering data for an approximation of the game's reverb.
-- [Diegesis](https://modrinth.com/mod/pyljrXOa) stations support the virtual cursor, optional gyro and grip feedback in Hands-On Delight, Vanilla, Furniture and Let's Do. [Station setup and dependencies](GUIDE.md#hands-on-mods-and-diegesis)
+- [Diegesis](https://modrinth.com/mod/pyljrXOa) stations support the virtual cursor, optional gyro and grip feedback in Hands-On Delight, Vanilla, Furniture, Let's Do and [Fishing](https://www.curseforge.com/minecraft/mc-mods/hands-on-fishing). With Fishing, feel nibbles and fish runs through the grips and line tension while reeling. [Station setup and dependencies](GUIDE.md#hands-on-mods-and-diegesis)
 
 Install these mods separately on compatible versions.
 

@@ -8,7 +8,7 @@ import java.util.*;
 /** A bounded 48 kHz mixer. Nothing in this class changes Minecraft's OpenAL data. */
 final class Mixer {
     static final int RATE = 48000, FRAMES = 240;
-    enum Route { IGNORE, STEP, BLOCK, WEAPON, PLAYER, DAMAGE, SPEAKER, PULSE, SWIM, SPLASH, THROW, TELEPORT, STATION, EXPLOSION, LIGHTNING }
+    enum Route { IGNORE, STEP, BLOCK, WEAPON, PLAYER, DAMAGE, SPEAKER, PULSE, SWIM, SPLASH, THROW, TELEPORT, STATION, FISHING, EXPLOSION, LIGHTNING }
     static Route route(String id, String category, double distance2, boolean mining) {
         if (category.equals("MUSIC") || category.equals("RECORDS")) return Route.IGNORE;
         if (distance2<=4096 && (id.endsWith(":entity.generic.explode")
@@ -206,6 +206,7 @@ final class Mixer {
                 case SWIM -> .48f * config.water;
                 case SPLASH -> config.water;
                 case STATION -> config.stations;
+                case FISHING -> config.fishing;
                 case EXPLOSION -> config.blasts;
                 case LIGHTNING -> config.lightning;
                 case THROW, TELEPORT -> config.throwsLevel;

@@ -43,6 +43,7 @@ Upgrading from 0.1.0? Replace the old Senses jar. Music stays on your main audio
 | `bass`, `sharpness` | `0.50` each | Low-frequency emphasis and attack detail. |
 | `damage`, `steps`, `blocks` | `0.80`, `0.72`, `0.85` | Individual grip levels. |
 | `water`, `throwables` | `0.75`, `0.85` | Water entry, swimming and bubble columns, and thrown items including pearl arrivals. |
+| `fishing` | `0.80` | Grip feedback from your own Hands-On Fishing line. |
 | `stationCursor`, `stationGyro`, `stations` | `true`, `0`, `0.80` | Automatic virtual cursor, motion sensitivity and grip feedback at Diegesis stations. |
 | `trackpad`, `trail` | `1`, `true` | Absolute trackpad pointing and fading cursor copies. Existing positive sensitivity values enable pointing. |
 | `analogBow` | `true` | Allow trigger-controlled draw on supported servers. |
@@ -75,6 +76,7 @@ Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mo
 
 | Station add-on | Also install | Examples of feedback |
 | --- | --- | --- |
+| [Hands-On Fishing](https://www.curseforge.com/minecraft/mc-mods/hands-on-fishing) | Install Fishing and Diegesis on the client and server | Fitting rod parts, nibbles, strikes, running fish and line breaks |
 | [Hands-On Vanilla](https://modrinth.com/mod/handson-vanilla) | No extra content mod | Slot changes, anvil hits, grindstone use, page turns and pattern selection |
 | [Hands-On Delight](https://modrinth.com/mod/handson-delight/) | Farmer's Delight | Stirring, cuts and skillet tosses |
 | [Hands-On Furniture](https://modrinth.com/mod/handson-furniture) | [MrCrayfish's Furniture Mod Refurbished](https://www.curseforge.com/minecraft/mc-mods/refurbished-furniture) and Framework | Doors, storage and controls |
@@ -83,6 +85,12 @@ Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mo
 1. Open **Advanced → Senses** and leave **Station cursor** on. The Controlify virtual mouse can be used with the stick alone. To add motion, try **Station gyro** at **35%** and save. It defaults to zero and requires a controller with gyro available to Controlify.
 2. Open a Diegesis station in its focused view. Use Controlify's virtual mouse click binding to grab or use a tool. Move the stick for broad placement, then rotate the pad in small circles to stir or guide the knife along a marked cut. Release the binding to let go. Gyro only moves the cursor in the focused station screen.
 3. Adjust **Station feedback** to feel stirring, cuts, skillet tosses, pouring and controls. Each station determines which actions it reports. Additional mods using Diegesis' shared screen inherit the cursor. Custom gestures need a recognized action for feedback.
+
+### Hands-On Fishing
+
+Use sneak and the use button with a rod blank to fit parts. The station cursor, gyro and **Station feedback** apply during assembly. Hold use to charge the cast and release to cast. The use trigger relaxes while you wait. Light taps mark individual nibbles. A stronger tug means the fish took the bait. With a spoon, release use and press again to strike.
+
+During a fight, reeling resistance follows the tension sent by the mod. Release use to free the trigger. Grip pulses continue when the fish runs. Senses never hooks a fish or reels for you. Adjust **Advanced → Senses → Sound & haptics → Fishing** for the grip cues. The general **Adaptive triggers** switch controls resistance. The vanilla rod throw sound still uses the existing throwable sound setting.
 
 ### Returning to Minecraft on Windows
 

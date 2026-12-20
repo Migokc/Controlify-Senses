@@ -141,6 +141,8 @@ public final class Stations {
                 case "stir" -> new Cue(74,85);
                 case "chop","cut","carve" -> new Cue(176,54);
                 case "toss","turn","throw" -> new Cue(95,132);
+                case "install" -> new Cue(157,62);
+                case "dye" -> new Cue(91,50);
                 case "crank" -> new Cue(112,62);
                 case "press" -> new Cue(64,135);
                 case "pour","draw","draw_back","fill","scoop","water" -> new Cue(86,90);

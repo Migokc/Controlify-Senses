@@ -38,6 +38,29 @@ public final class Checks {
         }
         assert Effects.profile("shield","",0,false,0).equals(Effects.FREE);
         UsbChecks.run();
+        Fishing fishing=new Fishing();
+        Object line=new Object();
+        assert fishing.sample(line,"WIND_UP",true,0,false,0,false,false).force()==1;
+        assert fishing.sample(line,"WIND_UP",true,16,false,0,false,false).force()==6;
+        assert fishing.sample(line,"FLIGHT",false,0,false,0,false,false).pulse()==Fishing.Pulse.CAST;
+        assert fishing.sample(line,"WAIT",false,0,false,1,false,false).force()==0;
+        fishing.queue(new Object(),41);
+        assert fishing.sample(line,"NIBBLE",false,0,false,0,false,false).pulse()==null;
+        fishing.queue(line,41);
+        assert fishing.sample(line,"NIBBLE",false,0,false,0,false,false).pulse()==Fishing.Pulse.NIBBLE;
+        assert fishing.sample(line,"HIT",false,0,true,1,false,false).force()==0;
+        assert fishing.sample(line,"FIGHT",false,0,true,.3f,false,false).force()==3;
+        assert fishing.sample(line,"FIGHT",false,0,true,1,true,false).force()==7;
+        assert fishing.sample(line,"FIGHT",false,0,false,1,true,false).force()==0;
+        fishing.queue(line,44);
+        assert fishing.sample(line,"WAIT",false,0,false,0,false,false).pulse()==Fishing.Pulse.SNAP;
+        fishing.queue(line,43);
+        fishing.reset();
+        assert fishing.sample(line,"REEL",false,0,true,0,false,false).pulse()==Fishing.Pulse.REEL;
+        assert fishing.sample(line,"LIFT",false,0,true,0,false,false).pulse()==Fishing.Pulse.LIFT;
+        assert Stations.cue("Custom","install")!=null && Stations.cue("Custom","dye")!=null;
+        assert fishing.update(null,null,null,0,Effects.FREE)==Effects.FREE;
+        System.out.println("Optional fishing, casting, local bite isolation, tension, release and reset passed");
         WirelessChecks.run();
         TouchPath trail=new TouchPath();
         for(int i=0;i<5000;i++) trail.frame(42,19,i*1000L);
@@ -108,11 +131,12 @@ public final class Checks {
         Settings touchSettings=new Settings();
         touchSettings.trackpad=.2f;
         touchSettings.trail=false;
+        touchSettings.fishing=.32f;
         assert touchSettings.keepFullscreen;
         touchSettings.keepFullscreen=false;
         Settings copySettings=new Settings();
         copySettings.load(touchSettings.values());
-        assert !copySettings.keepFullscreen;
+        assert !copySettings.keepFullscreen && copySettings.fishing==.32f;
         assert !copySettings.trail && copySettings.trackpad==.2f;
         System.out.println("Trackpad absolute motion, lift, per-frame fade, capacity and settings passed");
         for(String id : List.of("store","door","doors","crank","press","draw","draw_back",
