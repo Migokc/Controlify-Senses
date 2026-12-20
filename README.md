@@ -1,0 +1,75 @@
+# Controlify Senses
+
+**DualSense support for Minecraft Java Edition on Forge and NeoForge.**
+
+Walk from wool onto gravel and feel the change in the grips. Mine stone with your fist, then switch to a pickaxe and feel R2 ease up. Controlify Senses uses the sounds Minecraft actually plays, so a resource pack can change how a block feels.
+
+> **Alpha · Windows x64 · USB and Bluetooth**<br>
+> This repository currently provides source code only. [Build a local copy](#build-from-source) to try it. No downloadable jars have been published yet.
+
+[Setup and settings](GUIDE.md) · [Supported versions](#supported-versions) · [Server setup](#analog-bows-and-multiplayer) · [Report a bug](https://github.com/Migokc/Controlify-Senses/issues/new)
+
+## What the controller does
+
+| Feature | In Minecraft |
+| --- | --- |
+| HD haptics | Feel individual footsteps, mining hits, damage, swimming strokes, thrown items and ender pearl arrivals. Elytra wind builds with speed. Blasts and thunder fade with distance. |
+| Adaptive triggers | Mining resistance starts when you break a block and accounts for your tool. Bows, crossbows, tridents and shields have distinct trigger effects. |
+| Controller speaker | Hear player sounds such as taking damage, landing and equipping armor. Music stays on your usual audio device. |
+| Lightbar and player LEDs | Follow health while playing, switch to gray in inventory or pulsing amber at a furnace, and darken the lightbar on pause. Set the player LEDs separately. |
+| Touchpad | Point anywhere on the pad to reach the corresponding spot on the screen. Touch works even in menus where Controlify's virtual mouse is disabled. The fading cursor trail is optional. |
+
+[Controlify](https://github.com/isXander/Controlify) handles buttons, movement and menus. Senses adds its settings under **Controlify → Advanced → Senses**. Try **Speaker & grip test** or **Preview lights** before entering a world.
+
+## Supported versions
+
+| Loader | Minecraft Java Edition |
+| --- | --- |
+| Forge | 1.20.1, [1.21.1](port/forge1211/README.md) |
+| NeoForge | 1.20.4, 1.20.6 |
+| NeoForge | 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 |
+| NeoForge | 26.1.2, 26.2, 26.3, 26.4 |
+
+The client targets one **DualSense or DualSense Edge**. Testing so far has focused on the standard DualSense. Bluetooth behavior can vary by adapter. NeoForge 26.4 uses a beta loader.
+
+## Build from source
+
+Install **Python 3.12** and **JDK 25** on Windows. Make sure `python`, `java` and `javac` are on your PATH. From the repository root, run these commands in PowerShell.
+
+```powershell
+python build.py build
+python build.py test
+python tools/check_selection.py
+```
+
+The first build downloads pinned dependencies and checks their hashes. It builds 14 client targets and the dedicated server jars. **Forge 1.21.1** uses an unofficial port of Controlify and YACL and requires [an additional build step](port/forge1211/README.md#build).
+
+### Install your build
+
+1. Open `dist/Forge/<mod-version>/` or `dist/NeoForge/<mod-version>/`. Copy the **one jar matching your Minecraft version** into your instance's `mods` folder. The bundled client includes Controlify and YetAnotherConfigLib (YACL).
+2. Connect by USB with the controller's four-channel audio device enabled, or pair over Bluetooth and unplug USB. Close DSX and other tools that control the same pad. Keep Minecraft audio on your usual speakers or headphones.
+3. In Controlify, enable **HD Haptics**. If Senses manages your triggers, turn off Controlify's **Trigger Effects** where available.
+
+For Modrinth, import the matching `.mrpack` from the build's `modrinth/` folder into a new instance. The `standalone/` adapter is for custom setups with separately installed dependencies.
+
+## Analog bows and multiplayer
+
+All controller feedback works with a client-only installation. **Analog bow draw requires server support.** Singleplayer includes it automatically.
+
+On a dedicated server, install the matching loader's jar from the build's `server/` folder. Players without Senses can still join. The server needs no controller, Controlify or YACL.
+
+Hold L2 halfway to cap a shot at 50% power. Squeezing fully still takes the usual 20 ticks to reach full power. Servers without Senses use vanilla bow behavior. To disable analog draw on a Senses server, set `analogBow=false` in `config/controlify-senses-server.properties` and restart.
+
+## Optional integrations
+
+- [Presence Footsteps](https://modrinth.com/mod/presence-footsteps-forge) supplies extra footstep sounds for the grips.
+- [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) supplies room and filtering data for an approximation of the game's reverb.
+- [Hands-On Delight](https://modrinth.com/mod/handson-delight/) and [Diegesis](https://modrinth.com/mod/pyljrXOa) add station interactions such as stirring, cutting and tossing. Try **Station gyro** at 35% to guide the cursor with the controller. [Station setup](GUIDE.md#hands-on-delight-and-diegesis)
+
+Install these mods separately on compatible versions.
+
+## Feedback and credits
+
+When [reporting an issue](https://github.com/Migokc/Controlify-Senses/issues/new), include the Minecraft, loader and Senses versions, your controller model, USB or Bluetooth, and steps to reproduce. Include relevant `[Controlify Senses]` log lines after removing personal details.
+
+This is an independent project, unaffiliated with Controlify, Sony, Mojang or Microsoft. See the [design notes](DESIGN.md) and [third-party notices](NOTICE.md) for implementation details, upstream sources and licenses. The original Senses code is all rights reserved unless a file states otherwise.

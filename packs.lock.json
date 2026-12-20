@@ -1,0 +1,576 @@
+[
+  {
+    "minecraft": "1.20.1",
+    "loader": "forge",
+    "loaderVersion": "47.4.10",
+    "files": [
+      {
+        "path": "mods/controlify-forgified-2.1.9-mc1.20.1-forge.jar",
+        "hashes": {
+          "sha1": "3f40dfbb7c39809168899a01ccba44762c334f0b",
+          "sha512": "b18d36be936adb4ea2fa9ac3118ce4f251eb559c0263a16e55f57888aae822b1f33dd466e48f107b107c74c1d9a38c680a0f8b38130e6ffdeae97a54b18785d2"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/G2K5sLls/versions/Tzzphrug/controlify-forgified-2.1.9-mc1.20.1-forge.jar"
+        ],
+        "fileSize": 6917798,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar",
+        "hashes": {
+          "sha512": "7fdd923ae94c1ada9bf0524f21cdfbb4f870ea93b26d02f369829585892fc5a2f61e60f43a6686ee611ff11bde8f123f178279e2de453c8fb320264153a0e8d9",
+          "sha1": "644731e321c53a35a0b3177a3cc6347fe38002f4"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/sCWgXDYQ/yet_another_config_lib_v3-3.6.6%2B1.20.1-forge.jar"
+        ],
+        "fileSize": 1105891,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      15,
+      0
+    ]
+  },
+  {
+    "minecraft": "1.20.4",
+    "loader": "neoforge",
+    "loaderVersion": "20.4.253",
+    "files": [
+      {
+        "path": "mods/controlify-2.1.2+1.20.4-neoforge.jar",
+        "hashes": {
+          "sha1": "f4f3d71c0c7cefd66f74fe7ddfe1d1a3e7264f3d",
+          "sha512": "01ccbaafc08cf9d699e7d01122f37b87c07c95349fd0267f8d3be1561a346cfe5aab3a1f199a06dbf762e6c6a26ea026d969a8651476c21674e06cc06d683a15"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/5fxIN25G/controlify-2.1.2%2B1.20.4-neoforge.jar"
+        ],
+        "fileSize": 4145305,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.6.6+1.20.4-neoforge.jar",
+        "hashes": {
+          "sha512": "3fda389d3eea44aab286bf8656b19768b9072d4c365c288f57da830fe4dd4e2328d3d1096dffa1ecb03b2322e8eed2ecf302a3dc6b5fc7a62f55f95ec59f2782",
+          "sha1": "decaeb8530cbf428b372515434c1154ef2ff8290"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/7xuP5E9e/yet_another_config_lib_v3-3.6.6%2B1.20.4-neoforge.jar"
+        ],
+        "fileSize": 1100713,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      22,
+      0
+    ]
+  },
+  {
+    "minecraft": "1.20.6",
+    "loader": "neoforge",
+    "loaderVersion": "20.6.144",
+    "files": [
+      {
+        "path": "mods/controlify-2.1.2+1.20.6-neoforge.jar",
+        "hashes": {
+          "sha1": "d3a70751db5d958b93fd6bd639465eeec427b9e1",
+          "sha512": "57a075aa10b158178592f01f4b8eeef42d02250026bb1d1744c20a0f66b1c3974259dfac69c97f7a0d5dcc3818afa79f1789e6866e6d8979c2382da9e9774ea3"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/F0f0Rqk8/controlify-2.1.2%2B1.20.6-neoforge.jar"
+        ],
+        "fileSize": 4144732,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.6.6+1.20.6-neoforge.jar",
+        "hashes": {
+          "sha1": "c20bf7eb45d013f6d146c1cac2069a25dc4195bb",
+          "sha512": "66665ed64dcad17ce58c2ed4e73d0c08e18f91fd77057054d84a62641abce80f441e314452b9e3625f39c999e5607bedd3e6c7dd9911ded6464106054f31be97"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/oSxS9XbH/yet_another_config_lib_v3-3.6.6%2B1.20.6-neoforge.jar"
+        ],
+        "fileSize": 1103122,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      32,
+      0
+    ]
+  },
+  {
+    "minecraft": "1.21.1",
+    "loader": "neoforge",
+    "loaderVersion": "21.1.268",
+    "files": [
+      {
+        "path": "mods/controlify-3.0.1+lts+1.21.1-neoforge.jar",
+        "hashes": {
+          "sha512": "cfffb25b9e62ca39cd6f54ab0b83902feda23a763ae9e345a11609f0138de1b6c3ab7a78c8fd5b7b309795e5c6d4911fd37cd7f8722a72cca6ad18e32cec461e",
+          "sha1": "6d904472e1c95bd9d8b5e7c5421b8db628915e20"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/RqsNKKLK/controlify-3.0.1%2Blts%2B1.21.1-neoforge.jar"
+        ],
+        "fileSize": 7981721,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar",
+        "hashes": {
+          "sha512": "583de19b927ce8050c2b7d5e60b75accc69e325e5aac85c27994c82a9dec2e4e078343fa1d4c3a10d4bd7e0e524e0b3b246a18cf03db01e363a1e6f865adcf48",
+          "sha1": "fe270c9f6e0a8142cf316944087f5109cef08bbb"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/7TVdVtxF/yet_another_config_lib_v3-3.8.2%2B1.21.1-neoforge.jar"
+        ],
+        "fileSize": 1118651,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      34,
+      0
+    ]
+  },
+  {
+    "minecraft": "1.21.3",
+    "loader": "neoforge",
+    "loaderVersion": "21.3.100",
+    "files": [
+      {
+        "path": "mods/controlify-3.0.1+lts+1.21.3-neoforge.jar",
+        "hashes": {
+          "sha512": "be2916e8ef9514ede8076c482bcb56dd60f405769ca16fd03be5f36386a68159576b984c1e490d43a0d8f568482e8f7ce2549db9879810f51ce31cf5aa8ae9c4",
+          "sha1": "82b449621fd6a63ff6cc3f6cdb118196abc59a09"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/rWQrI3Lh/controlify-3.0.1%2Blts%2B1.21.3-neoforge.jar"
+        ],
+        "fileSize": 7985499,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.3-neoforge.jar",
+        "hashes": {
+          "sha1": "47e4d8acdef42a97159d7c911df554d6ce3b7a54",
+          "sha512": "01a60bac119d6ea1c2f4f476f2f1d4b93b8ac07ca0aa34dcdc39a00ec19151ce829aeb253d1691a672646ef8f306c021d58554576e12e4275340d83bd292b4da"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/CHwpX6mB/yet_another_config_lib_v3-3.8.2%2B1.21.3-neoforge.jar"
+        ],
+        "fileSize": 1118205,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      42,
+      0
+    ]
+  },
+  {
+    "minecraft": "1.21.4",
+    "loader": "neoforge",
+    "loaderVersion": "21.4.161",
+    "files": [
+      {
+        "path": "mods/controlify-3.0.1+lts+1.21.4-neoforge.jar",
+        "hashes": {
+          "sha512": "eb836584baa952099baf10266352cd53bc04700d547982fa5c91bcdb14d3dac1098289d11c74f39aa11d79f093ec7594198ef0f55a5b5bc42791a1057f43a871",
+          "sha1": "2fd82dd86dc082d311d51f954ad364b1a5125210"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/5lPsihJa/controlify-3.0.1%2Blts%2B1.21.4-neoforge.jar"
+        ],
+        "fileSize": 7985680,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.4-neoforge.jar",
+        "hashes": {
+          "sha512": "40ec8a6dc06f7a2d36dd75ef4d68f203d281c21a335d2cd90beddf1e0255f3dd9fa9c59f12d1be44e1836b3d548fc7ce6643d23f3c85cdb9bafaa73ca5e7264a",
+          "sha1": "81742c8454b14eb9fe9e366ba83204f320a96023"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/U3RHt3Tk/yet_another_config_lib_v3-3.8.2%2B1.21.4-neoforge.jar"
+        ],
+        "fileSize": 1118247,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      46,
+      0
+    ]
+  },
+  {
+    "minecraft": "1.21.5",
+    "loader": "neoforge",
+    "loaderVersion": "21.5.101",
+    "files": [
+      {
+        "path": "mods/controlify-3.0.1+lts+1.21.5-neoforge.jar",
+        "hashes": {
+          "sha512": "63a17ebd67caba9b8469ab5ce13c7a82a27838d803b7bd796021de053b4884b2acc48e4ea52acdd4ef60765390a529cc78dd1b76244db028f19ecbd63ecf812c",
+          "sha1": "93eb959e84364839bf8b382a6d2030a2ebdd773e"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/a5TpBFNa/controlify-3.0.1%2Blts%2B1.21.5-neoforge.jar"
+        ],
+        "fileSize": 7986474,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.5-neoforge.jar",
+        "hashes": {
+          "sha1": "9fa22b177a8475b2485958dbc8ce9dcc7c52d0c2",
+          "sha512": "20a5b725b79b983aef326e221e78d67101b8a02d7f9863c3d57c6ca65b6a664476334a521d03b24e2e37b7bfa9a2ae80aa1f1f37ac3c3869eaa6fa14aaf4e94d"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/4DqAZZT7/yet_another_config_lib_v3-3.8.2%2B1.21.5-neoforge.jar"
+        ],
+        "fileSize": 1117981,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      55,
+      0
+    ]
+  },
+  {
+    "minecraft": "1.21.8",
+    "loader": "neoforge",
+    "loaderVersion": "21.8.57",
+    "files": [
+      {
+        "path": "mods/controlify-3.0.1+lts+1.21.8-neoforge.jar",
+        "hashes": {
+          "sha512": "00c60d7b57a8eae4ce315dccd271df3e037de41dfe672555a664b862295716633ab516b6054d55d9d39f06f29f811e4a34125b8b74319abed0cb03d49df59b1d",
+          "sha1": "59fdbacd28e569713c2ce485fcc7d7bbcbcfdcb5"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/OxsDLG9s/controlify-3.0.1%2Blts%2B1.21.8-neoforge.jar"
+        ],
+        "fileSize": 7985723,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.6-neoforge.jar",
+        "hashes": {
+          "sha1": "563a9fb1e2d0adac2b3c0cc506c542a27a2eb42f",
+          "sha512": "c54a13e17548498d608890d3855d9eb113212f381ea091db9757674cac705b3513c1f4bf52b30477b65b9da781335b02e38361724e3b9e4b244c05005f8fc6ea"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/N6p4pajA/yet_another_config_lib_v3-3.8.2%2B1.21.6-neoforge.jar"
+        ],
+        "fileSize": 1117634,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      64,
+      0
+    ]
+  },
+  {
+    "minecraft": "1.21.10",
+    "loader": "neoforge",
+    "loaderVersion": "21.10.64",
+    "files": [
+      {
+        "path": "mods/controlify-3.0.1+lts+1.21.10-neoforge.jar",
+        "hashes": {
+          "sha512": "0e5046866f96ceffb4811ac4e148f7108860a0d52a6f9a24bdd6395a699363180a8a2538fd38cc89ae49168f6ff3cd92f87841a1bea9833b560141a5ead49030",
+          "sha1": "31c870d5606bf72d4b0c8b791b81de99bfff6a82"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/fYp5JYzD/controlify-3.0.1%2Blts%2B1.21.10-neoforge.jar"
+        ],
+        "fileSize": 7968326,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.10-neoforge.jar",
+        "hashes": {
+          "sha1": "9f39f765d26d380a8258569d75af8e96e32bafda",
+          "sha512": "965747a61112c22a857da21b145d6e57415965f7e7568481d6dc63e154a214e9d165069242016a6f9933809e2aa9c054063b5f8b921bc3395056660707d5bf16"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/x0OuAu2c/yet_another_config_lib_v3-3.8.2%2B1.21.10-neoforge.jar"
+        ],
+        "fileSize": 1114980,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      69,
+      0
+    ]
+  },
+  {
+    "minecraft": "1.21.11",
+    "loader": "neoforge",
+    "loaderVersion": "21.11.48",
+    "files": [
+      {
+        "path": "mods/controlify-3.0.1+lts+1.21.11-neoforge.jar",
+        "hashes": {
+          "sha1": "4a60852602e135cf8150152da927260f6565f014",
+          "sha512": "65dfc535f842eef9cd23d8c161c0a4774d45e04ef61c76da9c86c61e5130d418e010a83b04f56cb2a0b52f4e60051a353d95ff918de0a1926883955a81663239"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/rrwWAirw/controlify-3.0.1%2Blts%2B1.21.11-neoforge.jar"
+        ],
+        "fileSize": 7969097,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.8.2+1.21.11-neoforge.jar",
+        "hashes": {
+          "sha1": "32fc9f5560b745ce83dd46d7148e41c29357a28a",
+          "sha512": "5bffe9c6025e8ca3f79a9c098a090be66fd2b4d09fcbb83a4bd0ab8e79e069994901b12117ea1fd584bf88caf05e63d4550ff58961d2be2a1ed5808b4db66ee6"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/HZs9mrWM/yet_another_config_lib_v3-3.8.2%2B1.21.11-neoforge.jar"
+        ],
+        "fileSize": 1114487,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      75,
+      0
+    ]
+  },
+  {
+    "minecraft": "26.1.2",
+    "loader": "neoforge",
+    "loaderVersion": "26.1.2.130",
+    "files": [
+      {
+        "path": "mods/controlify-4.1.0+mc26.1.2-universal.jar",
+        "hashes": {
+          "sha1": "180590611e7c12cc57a732208982fc565df2b27b",
+          "sha512": "ccc49e933a12a44835c2c2edb1a3688c74c1550946256c0ad1ab507f9d72255dee2b06a95bc3e5971b098a5ce58e41c48402fdbbb3227c5a63e01ad09accbe47"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/SCWZM65N/controlify-4.1.0%2Bmc26.1.2-universal.jar"
+        ],
+        "fileSize": 7569173,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.9.12+26.1-neoforge.jar",
+        "hashes": {
+          "sha1": "e440c862e47e23dbc25b08e77e600a3cbd926420",
+          "sha512": "2b8937ecc845f84c398d4b6dea6e206c0f9685589c4c3b70b29cc8f04096ffb3a308915993b7480fb7949a60f8fb4f078349a086266d2e0645f5f2529f39c678"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/PnmeODWq/yet_another_config_lib_v3-3.9.12%2B26.1-neoforge.jar"
+        ],
+        "fileSize": 1118761,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      84,
+      0
+    ]
+  },
+  {
+    "minecraft": "26.2",
+    "loader": "neoforge",
+    "loaderVersion": "26.2.0.95",
+    "files": [
+      {
+        "path": "mods/controlify-4.1.0+mc26.2-universal.jar",
+        "hashes": {
+          "sha512": "c9e0a3239977fc7ddd7cae9b1fab95186c56e984db4c75117a5b35e75a6dbda3e4e5ed83f4788c168a5e8945464d959ac6053a7b73610da3cdd95e5809a0527f",
+          "sha1": "4c34b639089dcc6ecacfaf2cf1e2538434dfb0af"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/MqkosCpQ/controlify-4.1.0%2Bmc26.2-universal.jar"
+        ],
+        "fileSize": 7569251,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.9.12+26.2-neoforge.jar",
+        "hashes": {
+          "sha512": "8b12cc231f1f8779e4ab2131b451077a07962b8820d011c8a552a111a0da72ee9ca261098aa74064ed435315b19ed6fc41bba979607fef5fa1714aebcae6f8ae",
+          "sha1": "28e7dac143fe6d6808bcd59b45349deeccf08040"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/qczUlZHQ/yet_another_config_lib_v3-3.9.12%2B26.2-neoforge.jar"
+        ],
+        "fileSize": 1119217,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      88,
+      0
+    ]
+  },
+  {
+    "minecraft": "26.3",
+    "loader": "neoforge",
+    "loaderVersion": "26.3.0.119",
+    "files": [
+      {
+        "path": "mods/controlify-4.1.0+mc26.3-universal.jar",
+        "hashes": {
+          "sha1": "d76c7aad99894aef133c0d4b930da1fd96b7bf50",
+          "sha512": "b696b722e88d545f84a92547ea7c34988522cc8b4f185c1ca11f2f4ca534e7a0c6622bb114a921d107f3bde8e4f4c480fb7dbc79e5e1a84b57f3c2ca5254f60c"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/akeyAzcM/controlify-4.1.0%2Bmc26.3-universal.jar"
+        ],
+        "fileSize": 7567649,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.9.12+26.3-neoforge.jar",
+        "hashes": {
+          "sha1": "5ba1d0da9550c169c4943d4667258e637e2e051e",
+          "sha512": "60195ea65fa5bb51de89513036c998461b65cc0a3274f738a1d2e65b3cfc28f7aca7d016116b7493559b56197f8e6d625abf8905aa24ef8f18c5de57dc0f8a95"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/hdsUg9iF/yet_another_config_lib_v3-3.9.12%2B26.3-neoforge.jar"
+        ],
+        "fileSize": 1119316,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      97,
+      1
+    ]
+  },
+  {
+    "minecraft": "26.4",
+    "loader": "neoforge",
+    "loaderVersion": "26.4.0.34-beta",
+    "files": [
+      {
+        "path": "mods/controlify-4.1.0+mc26.4-universal.jar",
+        "hashes": {
+          "sha512": "514f415c799d41999d58b069d295296fa26ca71ba6eb4a37a3d8c6b38782d634b133e876d967197a51e1fa5097fd5f3255494a41f9cefaa99fae58d66ea9b618",
+          "sha1": "5436c34c58b8b698d2f2cb0a131a839431973d72"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/1u3hz6Zk/controlify-4.1.0%2Bmc26.4-universal.jar"
+        ],
+        "fileSize": 7565282,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.9.12+26.4-neoforge.jar",
+        "hashes": {
+          "sha1": "6b899da8543482b3c82e881a71cc3774e4e30beb",
+          "sha512": "4db48ac649db718f94dec990c16035a0f3a1dcbddf485e3d6f9baaa7fcaea9610d879f8b47fb1f4a8af90999475eaa2786ec4359dce7e0ad6c4c66134f0e7b8c"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/RtfTksv4/yet_another_config_lib_v3-3.9.12%2B26.4-neoforge.jar"
+        ],
+        "fileSize": 1119695,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      104,
+      0
+    ]
+  }
+]

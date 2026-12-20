@@ -1,0 +1,116 @@
+# Controlify Senses guide
+
+[Project overview and build instructions](README.md) · [Supported versions](README.md#supported-versions)
+
+## Install
+
+1. Pair the controller with Windows and unplug USB for Bluetooth, or connect by USB and leave the four-channel playback device enabled. Keep your speakers or headphones selected for Minecraft.
+2. Open the local `dist/Forge/` or `dist/NeoForge/` directory after [building the mod](README.md#build-from-source), then choose the Controlify Senses version. Copy **one** jar matching your Minecraft version from the top of that version folder to the client `mods` folder. Replace the previous Senses jar. Alternatively, import the matching `.mrpack` from the version's `modrinth/` subfolder into a new instance. Both routes install the same jar with Controlify and YACL included.
+3. Configure movement and buttons in Controlify. Leave Controlify vibration and **HD Haptics** on for inventory and menu feedback. Disable its **Trigger Effects** if present when Senses handles the triggers. Check Steam Input or DS4Windows if Windows only exposes an Xbox pad.
+4. Enter a world. Walk on different materials, mine a block, and draw a bow. Look for `[Controlify Senses]` and either `Bluetooth HID opened` or `Quad audio: true` in the log. Opening a menu releases the triggers and stops gameplay audio. Configured lights, menu clicks and station feedback can continue. Focus loss and normal exit release the effects.
+
+All feedback features work with a client-only install. Analog bow draw requires server support. A compatible standalone copy of YACL or Controlify can take precedence over the nested mod. Keep one external copy at most per mod ID. Use the build for the same loader and Minecraft version. A NeoForge YACL jar cannot replace a Forge build. Avoid listing these embedded dependencies as required downloads in mod managers. The `standalone/` subfolder holds the adapter for custom setups with separately installed dependencies. Releases before 0.4.0 contain only this adapter.
+
+## Analog bows and server installation
+
+In singleplayer the client bundle includes the integrated server hook. On a dedicated server open the local `dist/Forge/` or `dist/NeoForge/` directory after [building the mod](README.md#build-from-source), select the Senses version and copy **one** jar from its `server/` subfolder to the server's `mods` directory. The small server jars cover the same Minecraft versions as their corresponding clients. The server needs no controller, SDL, YACL or Controlify. Players can join without Senses.
+
+The first launch creates `config/controlify-senses-server.properties` with `analogBow=true`. To disable the feature, set it to `false` and restart. A server without the matching channel, including a server with analog bows disabled, gets ordinary vanilla shots. Clients can also turn off **Advanced → Senses → Analog bow**.
+
+With a vanilla bow, pull the use trigger (normally L2) and release to shoot. Hold at halfway for a 50% power limit. Full travel still requires the normal 20 ticks for full power. The server applies the lower of the requested fraction and the vanilla power earned by the draw. Fast releases retain the preceding two ticks of pressure to avoid weakening the shot as the trigger springs back. Crossbows, tridents and ordinary mouse shots retain their usual behavior.
+
+## Bluetooth
+
+Replace the old Senses jar and keep your existing settings. Connect a single real Sony controller before starting the game. Close DSX and other utilities controlling the pad. Senses uses the Bluetooth HID connection directly, without a virtual audio device, USB bridge or extra driver.
+
+In **Controlify → Advanced → Senses / Sound & haptics**, choose **Bluetooth audio**. Full is the default. Haptics only reduces traffic if you experience stutters. Off retains wireless triggers and lighting. USB and Bluetooth use the same mixer levels. Legacy `btGain` values are ignored pending a controlled comparison. The speaker and grip preview separates two notes from a later grip pulse. Set the speaker to zero or choose Haptics only to isolate the actuators.
+
+Starting in 0.4.1, Senses can play Controlify's own HD clips over Bluetooth. Look for `Controlify HD haptics connected over Bluetooth` in the log. The Bluetooth warning is skipped only for a controller with a working Senses HD connection. If Bluetooth audio was Off when the controller connected, select Full or Haptics only, save and reconnect the pad. Keep Controlify's HD haptics enabled.
+
+One Windows DualSense test confirmed speaker notes and two separate grip intensities. In Forge 1.21.1 the tester also felt Controlify's navigation clicks over Bluetooth with the speaker disabled. Other adapters, DualSense Edge and in-game wireless timing remain experimental. The controller headset jack and microphone are outside this integration.
+
+## Tune the controller
+
+Open your controller's **Advanced** tab in Controlify and scroll to **Senses**. On Controlify 4 the mod adds a dedicated Advanced tab. Press **Speaker & grip test** to try two soft notes and a short grip pulse, or **Preview lights** to try the selected colors for three seconds. The previews use pending edits. Save the screen to apply them to gameplay. Settings are shared across profiles.
+
+Upgrading from 0.1.0? Replace the old Senses jar. Music stays on your main audio output and the former `music` property is ignored. The speaker defaults to 24%. Senses requests the built-in speaker while playing and the headset route in menus. Set **Player speaker** to zero if you use the controller's headphone jack. For manual edits use `config/controlify-senses.properties` in your instance and restart.
+
+| Property | Default | Effect |
+| --- | --- | --- |
+| `haptics` | `0.48` | Output level for impacts, footfalls and weapon cues. Set to 0 to silence the actuators. |
+| `speaker` | `0.24` | Player sounds including hurt variants, falls, eating and equipment. |
+| `bluetooth` | `Full` | Full, Haptics only or Off. Only applies over Bluetooth. |
+| `bass`, `sharpness` | `0.50` each | Low-frequency emphasis and attack detail. |
+| `damage`, `steps`, `blocks` | `0.80`, `0.72`, `0.85` | Individual grip levels. |
+| `water`, `throwables` | `0.75`, `0.85` | Water entry, swimming and bubble columns, and thrown items including pearl arrivals. |
+| `stationCursor`, `stationGyro`, `stations` | `true`, `0`, `0.80` | Automatic virtual cursor, motion sensitivity and grip feedback at Diegesis stations. |
+| `trackpad`, `trail` | `1`, `true` | Absolute trackpad pointing and fading cursor copies. Existing positive sensitivity values enable pointing. |
+| `analogBow` | `true` | Allow trigger-controlled draw on supported servers. |
+| `flight`, `blasts`, `lightning` | `0.55`, `0.85`, `0.80` | Elytra wind, explosive impacts and thunder. |
+| `mining` | `1.0` | Scales resistance. Targets taking six ticks or less have no mining force. |
+| `suppress` | `true` | Filter overlapping Controlify gameplay rumble when Senses has a working audio stream. |
+| `mode`, `dots` | `Unchanged` | Lightbar animation and player LED pattern. Health mode reflects current health and the bar flashes on damage. |
+| `color`, `accent`, `brightness` | `#269CFF`, `#FF422D`, `0.55` | Base color, low-health color and lightbar intensity. |
+| `reverb` | `0.55` | Amount of the approximate reverb tail driven by Sound Physics Remastered. |
+| `triggers` | `true` | Apply adaptive trigger reports. Use false to let another mod handle triggers. |
+| `swapTriggers` | `false` | Default attack is R2 and use is L2. Enable this if you swapped those bindings. |
+| `debug` | `false` | Log matched sound IDs, routing and room values. |
+
+Gains run from 0 to 1. Start low. Use the game's existing sliders to control which sounds play. The USB audio device must expose four channels. The bridge refuses ambiguous matches and never sends PCM to a generic default audio device. Use a single controller.
+
+### Menu trackpad
+
+With a DualSense selected in Controlify, touch the pad to point at the corresponding location on the entire Minecraft screen. The center points to the center and the corners reach the screen edges. Lifting and touching a new spot moves the cursor there. Use the virtual mouse click binding to select or drag. Touch can activate the cursor even where you turned off virtual mouse in Controlify. Lift your finger and use the D-pad or left stick to return to the screen's usual controls. Senses never edits the saved list of cursor-enabled menus.
+
+Adjust **Menu trackpad** and **Cursor trail** in **Advanced → Senses → Controls & vibration**. During touch navigation the trail stores one position per rendered frame, including stationary frames. Each copy fades over 125 ms. The buffer holds at most 64 samples and resets when leaving the screen.
+
+### Context lighting
+
+Configured LEDs initialize on connection and retry after the startup animation. Choose **Advanced → Senses → Lightbar → Context**. During play the lightbar reflects health and damage. Inventory and storage are gray. Crafting, smithing and Diegesis stations are teal. Furnaces, smokers and blast furnaces pulse amber. Enchanting and brewing are purple. Pause blacks out only the lightbar. Other screens use your base color. Set **Player LEDs** separately.
+
+### Hands-On Delight and Diegesis
+
+Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mods separately. For [Hands-On Delight](https://modrinth.com/mod/handson-delight/) also install Farmer's Delight. Match all three to the same loader and Minecraft release. The cooking integration targets Forge 1.20.1 and NeoForge 1.21.1. Senses doesn't add these mods to the bundle.
+
+1. Open **Advanced → Senses** and leave **Station cursor** on. The Controlify virtual mouse can be used with the stick alone. To add motion, try **Station gyro** at **35%** and save. It defaults to zero and requires a controller with gyro available to Controlify.
+2. Open a Diegesis station in its focused view. Use Controlify's virtual mouse click binding to grab or use a tool. Move the stick for broad placement, then rotate the pad in small circles to stir or guide the knife along a marked cut. Release the binding to let go. Gyro only moves the cursor in the focused station screen.
+3. Adjust **Station feedback** to feel stirring, cuts, skillet tosses, pouring and controls. Each station determines which actions it reports. Additional mods using Diegesis' shared screen inherit the cursor. Custom gestures need a recognized action for feedback.
+
+## What to try
+
+* Walk on wool, gravel, wood and stone. Short sounds use the decoded sample Minecraft selected, including resource-pack variations, with pitch, gain, alternating grip emphasis and low-frequency filtering. Install [Presence Footsteps Forge](https://modrinth.com/mod/presence-footsteps-forge) separately on a compatible version. Both `presencefootsteps` and `presencefootstepsmono` are recognized.
+* Compare the same block with a fist, a pickaxe and an enchanted pickaxe. Mining resistance begins only while the attack trigger is pressed and Minecraft is breaking the targeted block. Each eligible hit and break starts its own waveform. Instant, creative and unbreakable targets get no mining force.
+* Draw a bow for a second, charge and fire a crossbow, then hold and throw a trident. Expect a draw ramp and full-draw cue, a load ramp and loaded detent, and a ready pulse respectively. Shields, swords, axes, maces and spears also have profiles. Weapon sounds drive the grips.
+* With [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) installed, compare a tunnel to a field. Senses reads the source's four reverb sends, direct gain and direct cutoff. The controller gets a filtered approximation. The original OpenAL mix stays intact.
+* Compare fall damage, drowning and fire damage in a test world. Listen for the actual clips and feel the impact pulse. Check the inventory still has its normal feedback. Compare leaves, bare-hand stone and a pickaxe on the same stone.
+* Glide with an elytra and accelerate to feel wind build in the grips. Nearby explosions, firework blasts, thunder and lightning impacts follow the selected sound clips with distance falloff. Sound-based effects depend on the corresponding game audio being enabled.
+* Dive into water, swim and enter a bubble column. Expect a stronger splash and alternating strokes. With duplicate rumble suppression enabled, Senses filters Controlify's water impact while its own water feedback is active.
+* Throw eggs, snowballs, potions and ender pearls. The grips follow nearby throw sounds. A pearl arrival uses the teleport sound when available. On versions with silent arrivals, a server position update soon after a nearby pearl throw can trigger a short fallback pulse. Other server corrections during flight can fool this detection. Modded items with unconventional sound IDs may need their own mapping.
+
+### Known limits
+
+The sound matching uses category, sound ID and distance. Very close players can contribute sounds. Custom audio engines that bypass Minecraft's channels cannot be captured. The static sound copy is limited to the first two seconds of signed 16-bit mono or stereo audio. Speaker routing cannot recover a previous custom controller route. The trigger profiles assume default or swapped controls. Controlify and the controller firmware can override effects. Controlify 2 and 3 group multiple effects together, so the vibration filter also checks the calling method. A fork that renames these methods can still produce duplicate rumble.
+
+## Build and verify
+
+Use Python 3.12 and JDK 25 on PATH. The build targets Java 17 bytecode, allowing one implementation to span the older and newer runtimes. Minecraft itself needs the Java version appropriate for the selected release.
+
+```powershell
+python build.py build
+python build.py test
+python build.py probe
+```
+
+Run the hardware checks only with a controller you intend to test. The optional commands `python build.py bluetooth-test` and `python build.py grip-test` send real effects to a paired Bluetooth controller. The first plays two notes followed by a pulse. The second sends two pulses with the speaker disabled.
+
+The build checks SHA-256 hashes for compile dependencies and the Windows SDL and Opus runtimes, compiles both loader adapters and assembles 14 upstream bundles and packs. Run `python forge1211.py` to add the Forge 1.21.1 port after [preparing its build dependencies](port/forge1211/README.md). Run `python tools/check_selection.py` to exercise the real JarJar dependency selectors on the built jars. Dependencies are cached under `.work`. The test runner uses Java assertions with `-ea` so the PCM and report checks run without a game, hardware, or an additional test framework. The optional Windows probe initializes SDL, checks for one Sony pad and one quad endpoint, and opens a silent stream when both exist. It sends no speaker or trigger commands. Java 25 may print a native access warning for JNA.
+
+[TransformCheck](tools/TransformCheck.java) is an additional offline integration test. See [the runner](tools/transform.py) for inputs. It applies Sponge Mixin to actual client, loader and optional sound-mod bytecode without starting a world. Game jars are local test inputs and are never packaged.
+
+In 0.4.2-alpha an isolated Forge 1.21.1 integrated server received simulated bow pressures. The half-power shot measured 1.50 blocks per tick, a regular full draw 2.99, and a full-pressure five-tick shot 0.57. Disabling the server option restored a vanilla shot at 3.02 for the same half-pressure test. These checks used simulated pressure. Dedicated network play and physical input still need testing.
+
+In 0.4.1-alpha, a Forge 47.4.10 client on 1.20.1 loaded the bundle with Hands-On Delight, Diegesis and Farmer's Delight. It loaded the station hooks and rendered a cursor trail using simulated positions. The 0.4.2 changes to absolute touch positioning, light initialization and flight feedback still need hardware testing.
+
+In 0.4.0-alpha, Forge 47.4.10 recognized Senses pack metadata on 1.20.1. The Forge 52.1.22 port opened Controlify and rendered a YACL controller profile with all three Senses groups using a test controller and an external copy of the ported YACL. A separate launch detected a physical Bluetooth DualSense.
+
+Version 0.2.0 bytecode checks covered Forge 1.20.1, legacy NeoForge 1.20.1, NeoForge 1.21.1 and NeoForge 26.4 with the matching Controlify and YACL jars. The legacy 1.20.1 NeoForge loader still uses Forge APIs, so use the **Forge** Senses jar there. The checks cover injection sites. In-game menus, physical output and compatibility with other mods still need playtesting. Some isolated runs reported absent optional classes and unrelated superclass metadata. See [design and licensing notes](DESIGN.md) and [third-party notices](NOTICE.md).

@@ -1,0 +1,46 @@
+package dev.senses;
+
+/** Silent discovery by default. The two explicitly requested previews require a Bluetooth pad. */
+public final class Probe {
+    public static void main(String[] args) throws Exception {
+        Settings options = new Settings();
+        options.speaker=0;
+        options.triggers=false;
+        Mixer mixer=new Mixer();
+        try (Device device = new Device(options, mixer)) {
+            Device.log("One Sony DualSense detected: " + (device.findPad() != 0));
+            Device.log("One matching four-channel endpoint detected: " + (device.findAudio() != 0));
+            if (args.length==1 && args[0].equals("grip-test")) {
+                options.bluetooth="Haptics only";
+                for (int tick=0;tick<40;tick++) {
+                    if (!device.tick(Effects.FREE,true) || !device.bluetoothConnected())
+                        throw new IllegalStateException("No Bluetooth audio");
+                    if (tick==6 || tick==21) {
+                        options.haptics=tick==6 ? .48f : .95f;
+                        mixer.tone(150,410,Mixer.Route.WEAPON);
+                    }
+                    Thread.sleep(50);
+                }
+                Device.log("Grip-only preview finished");
+            } else if (args.length==1 && args[0].equals("bluetooth-test")) {
+                if (!device.tick(Effects.FREE,true) || !device.bluetoothConnected())
+                    throw new IllegalStateException("No Bluetooth DualSense audio handle. "+device.sdl.SDL_GetError());
+                options.speaker=.34f;
+                Device.log("Starting speaker and grip preview");
+                for (int tick=0;tick<40;tick++) {
+                    if (!device.tick(Effects.FREE,true) || !device.bluetoothConnected())
+                        throw new IllegalStateException("Bluetooth audio stopped");
+                    if (tick==5) mixer.tone(740,210,Mixer.Route.SPEAKER);
+                    if (tick==12) mixer.tone(988,200,Mixer.Route.SPEAKER);
+                    if (tick==26) mixer.tone(150,360,Mixer.Route.PULSE);
+                    Thread.sleep(50);
+                }
+                Device.log("Bluetooth preview finished");
+            } else if (device.findPad() != 0 && device.findAudio() != 0) {
+                if (!device.tick(Effects.FREE,true) || !device.tick(Effects.FREE,true))
+                    throw new IllegalStateException("Audio device failed: " + device.sdl.SDL_GetError());
+                Device.log("Silent quad stream opened");
+            }
+        }
+    }
+}

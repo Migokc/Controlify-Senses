@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="controlify_senses"
+version="@VERSION@"
+displayName="Controlify Senses"
+displayTest="IGNORE_ALL_VERSION"
+description="DualSense feedback and optional server-authorized analog bow draw."
+[[dependencies.controlify_senses]]
+modId="minecraft"
+@REQUIRED@
+versionRange="[@MIN@,26.5)"
+ordering="NONE"
+side="CLIENT"

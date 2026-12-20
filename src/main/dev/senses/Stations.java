@@ -1,0 +1,172 @@
+package dev.senses;
+
+import java.util.Optional;
+import static dev.senses.Access.*;
+
+/** Optional local-only integration. No generated clicks, game actions or network messages. */
+public final class Stations {
+    private static Object minecraft;
+    private static boolean screenOnGui;
+    private static Object controlify;
+    private static long previous, nextCue;
+    private static boolean inputWarned, actionWarned;
+
+    private static Object heldScreen;
+
+    static void observe(Object game,boolean active) {
+        minecraft=game;
+        if (!active || (heldScreen!=null && heldScreen!=screen(game))) heldScreen=null;
+        if (!active) previous=0;
+    }
+
+    static Object screen(Object game) {
+        try {
+            if (!screenOnGui) {
+                try { return field(game,"screen/f_91080_"); }
+                catch (NoSuchFieldException missing) { screenOnGui=true; }
+            }
+            return call(field(game,"gui"),"screen");
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            inputProblem(e);
+            return null;
+        }
+    }
+
+    static boolean focusScreen(String type) {
+        return type.equals("com.pockyl.diegesis.impl.client.focus.FocusScreen");
+    }
+
+    static boolean focused(Object screen) {
+        return screen!=null && focusScreen(screen.getClass().getName());
+    }
+
+    private static boolean inStation() {
+        return minecraft!=null && focused(screen(minecraft));
+    }
+
+    // Recipe books poll GLFW/SDL, which cannot see Controlify's virtual press.
+    public static void press(boolean down) {
+        heldScreen=null;
+        if (!down || !inStation() || controlify==null || !Client.CONFIG.stationCursor) return;
+        try {
+            if ((boolean)call(call(controlify,"currentInputMode"),"isController"))
+                heldScreen=screen(minecraft);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            inputProblem(e);
+        }
+    }
+
+    public static boolean held(Object station) {
+        if (heldScreen==null || heldScreen!=screen(minecraft)) return false;
+        try {
+            return (boolean)call(station,"isFocused") && (boolean)call(minecraft,"isWindowActive/m_91302_");
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            inputProblem(e);
+            return false;
+        }
+    }
+
+    static Object api(boolean modern) throws ReflectiveOperationException {
+        if (controlify==null) {
+            String name="dev.isxander.controlify."+(modern?"impl.":"")+"Controlify";
+            controlify=Class.forName(name).getMethod("instance").invoke(null);
+        }
+        return controlify;
+    }
+
+    private static void inputProblem(Throwable e) {
+        if (!inputWarned) Device.log("Station pointer unavailable: "+e);
+        inputWarned=true;
+    }
+
+    public static boolean needsCursor(boolean modern) {
+        try {
+            if (!inStation() || !Client.CONFIG.stationCursor) return false;
+            Object api=api(modern);
+            return (boolean)call(call(api,"currentInputMode"),"isController")
+                    && ((Optional<?>)call(api,"getCurrentController")).isPresent();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            inputProblem(e);
+            return false;
+        }
+    }
+
+    // Legacy Controlify supplies radians/second. Controlify 4 integrates each frame itself.
+    static double motion(double axis,double other,double sensitivity,double dt,boolean integrated) {
+        if (!Double.isFinite(axis) || !Double.isFinite(other) || sensitivity<=0 || dt<=0) return 0;
+        double length=Math.hypot(axis,other);
+        double deadzone=.04*(integrated?dt:1);
+        if (length<=deadzone) return 0;
+        double delta=-axis*(integrated?1:dt)*(1-deadzone/length)*sensitivity*2.2;
+        return Math.max(-.15,Math.min(.15,delta));
+    }
+
+    public record Point(double x,double y) {}
+
+    public static Point pointer(double x,double y,boolean modern) {
+        if (minecraft==null || Client.CONFIG.stationGyro<=0) return null;
+        try {
+            if (!inStation() || !(boolean)call(minecraft,"isWindowActive/m_91302_")) {
+                previous=0;
+                return null;
+            }
+            long now=System.nanoTime();
+            double dt=(now-previous)*1e-9;
+            previous=now;
+            if (dt<=0 || dt>.15) return null;
+            Object pad=((Optional<?>)call(api(modern),"getCurrentController")).orElse(null);
+            if (pad==null) return null;
+            Object gyro=((Optional<?>)call(pad,"gyro")).orElse(null);
+            if (gyro==null) return null;
+            Object state=call(gyro,"getState");
+            double pitch=(float)call(state,"x"), yaw=(float)call(state,"y");
+            double gain=Client.CONFIG.stationGyro;
+            double dx=motion(yaw,pitch,gain,dt,modern);
+            double dy=motion(pitch,yaw,gain,dt,modern);
+            if (dx==0 && dy==0) return null;
+            Object window=call(minecraft,"getWindow/m_91268_");
+            int w=(int)call(window,"getWidth/m_85441_"), h=(int)call(window,"getHeight/m_85442_");
+            return new Point(Math.max(0,Math.min(w,x+dx*h)),Math.max(0,Math.min(h,y+dy*h)));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            inputProblem(e);
+            return null;
+        }
+    }
+
+    record Cue(int hz,int ms) {}
+    static Cue cue(String type,String action) {
+        return switch(type) {
+            case "Custom" -> switch(action) {
+                case "stir" -> new Cue(74,85);
+                case "chop","cut","carve" -> new Cue(176,54);
+                case "toss","turn" -> new Cue(95,132);
+                case "fill","scoop","water" -> new Cue(86,90);
+                case "lid","door","open","rack","tap" -> new Cue(138,65);
+                case "assemble","place","lay","take","pick","put","shape","season","skewer" -> new Cue(146,43);
+                default -> null;
+            };
+            case "SetControl" -> new Cue(128,38);
+            case "Press" -> new Cue(164,47);
+            case "Pour" -> new Cue(80,78);
+            case "Place","Spread","Click" -> new Cue(152,37);
+            default -> null;
+        };
+    }
+
+    public static void performed(Object station,Object action) {
+        try {
+            if (Client.CONFIG.stations<=0 || !inStation() || !(boolean)call(station,"isFocused")) return;
+            String type=action.getClass().getSimpleName();
+            String id=type.equals("Custom")?(String)call(action,"action"):"";
+            Cue cue=cue(type,id);
+            long now=System.nanoTime();
+            if (cue==null || now<nextCue) return;
+            nextCue=now+Math.max(40,cue.ms()/2)*1_000_000L;
+            Client.MIXER.tone(cue.hz(),cue.ms(),Mixer.Route.STATION);
+            if (Client.CONFIG.debug) Device.log("Station "+type+" "+id);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            if (!actionWarned) Device.log("Station feedback unavailable: "+e);
+            actionWarned=true;
+        }
+    }
+}

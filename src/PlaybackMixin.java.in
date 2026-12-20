@@ -1,0 +1,17 @@
+package dev.senses.mixin;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import dev.senses.Audio;
+
+@Mixin(targets = {
+    "@API@.client.event.sound.PlaySoundSourceEvent",
+    "@API@.client.event.sound.PlayStreamingSourceEvent"
+}, remap = false)
+abstract class PlaybackMixin {
+    @Inject(method="<init>(Lnet/minecraft/client/sounds/SoundEngine;Lnet/minecraft/client/resources/sounds/SoundInstance;Lcom/mojang/blaze3d/audio/Channel;)V", at=@At("RETURN"))
+    private void senses$play(@Coerce Object engine, @Coerce Object sound, @Coerce Object channel, CallbackInfo ci) {
+        Audio.play(channel, sound);
+    }
+}
