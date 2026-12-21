@@ -1,3 +1,5 @@
+<img align="right" src="src/pack.png" width="100" height="100" alt="Controlify Senses icon">
+
 # Controlify Senses
 
 **DualSense support for Minecraft Java Edition on Forge and NeoForge.**

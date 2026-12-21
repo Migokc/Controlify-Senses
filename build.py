@@ -89,6 +89,7 @@ def build(loader, cp):
             z.write('NOTICE.md','META-INF/NOTICE.md')
             z.write('LICENSE', 'META-INF/LGPL-3.0.txt')
             z.write('licenses/GPL-3.0.txt', 'META-INF/GPL-3.0.txt')
+            z.write('src/pack.png', 'pack.png')
             # The loose adapter spans the old and new pack metadata schemas.
             first = 22 if neo else 15
             z.writestr('pack.mcmeta', json.dumps({'pack': {
@@ -111,7 +112,8 @@ def build(loader, cp):
         for name in client.namelist():
             if name.startswith(('dev/senses/Access','dev/senses/BowDraw','dev/senses/BowNetwork',
                                 'dev/senses/ControlifySenses','dev/senses/mixin/BowItemMixin')) or name in (
-                    'META-INF/MANIFEST.MF','META-INF/mods.toml','META-INF/neoforge.mods.toml','pack.mcmeta', *PROJECT_NOTICES):
+                    'META-INF/MANIFEST.MF','META-INF/mods.toml','META-INF/neoforge.mods.toml',
+                    'pack.mcmeta','pack.png', *PROJECT_NOTICES):
                 z.writestr(name,client.read(name))
         mixins=json.loads(client.read('senses.mixins.json'))
         del mixins['client']

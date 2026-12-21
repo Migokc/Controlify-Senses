@@ -99,6 +99,7 @@ side="CLIENT"
         assert json.loads(z.read('pack.mcmeta'))['pack']['description']
         assert [z.read(j['path']) for j in entries] == inputs
         manifest = tomllib.loads(z.read(descriptor).decode())
+        assert z.read(manifest['mods'][0]['logoFile']) == Path('src/pack.png').read_bytes()
         assert manifest['license'] == 'LGPL-3.0-or-later'
         assert z.read('META-INF/LGPL-3.0.txt') == Path('LICENSE').read_bytes()
         assert z.read('META-INF/GPL-3.0.txt') == Path('licenses/GPL-3.0.txt').read_bytes()

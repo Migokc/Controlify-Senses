@@ -5,6 +5,7 @@ license="LGPL-3.0-or-later"
 modId="controlify_senses"
 version="@VERSION@"
 displayName="Controlify Senses"
+logoFile="pack.png"
 displayTest="IGNORE_ALL_VERSION"
 description="DualSense feedback and optional server-authorized analog bow draw."
 [[dependencies.controlify_senses]]

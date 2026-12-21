@@ -101,6 +101,7 @@ def build(loader, work, partial=False):
             file = 'dev/senses/bootstrap/'+name+'.class'
             jar.write(work/file, file)
         jar.write('NOTICE.md', 'META-INF/NOTICE.md')
+        jar.write('src/pack.png', 'pack.png')
         for path in Path('licenses').glob('*.txt'):
             jar.write(path, 'META-INF/'+path.name)
         jar.writestr('META-INF/senses/targets.txt', '\n'.join(originals))
