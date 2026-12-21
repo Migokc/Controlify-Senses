@@ -5,11 +5,21 @@
 ## Install
 
 1. Pair the controller with Windows and unplug USB for Bluetooth, or connect by USB and leave the four-channel playback device enabled. Keep your speakers or headphones selected for Minecraft.
-2. Open the local `dist/Forge/` or `dist/NeoForge/` directory after [building the mod](README.md#build-from-source), then choose the Controlify Senses version. Copy **one** jar matching your Minecraft version from the top of that version folder to the client `mods` folder. Replace the previous Senses jar. Alternatively, import the matching `.mrpack` from the version's `modrinth/` subfolder into a new instance. Both routes install the same jar with Controlify and YACL included.
+2. Download **one** client jar for your loader from [GitHub Releases](https://github.com/Migokc/Controlify-Senses/releases). Copy it to `mods` and replace older Senses jars. For legacy NeoForge 1.20.1 use the Forge jar. If you built from source, use the jar directly inside `dist/Forge/<mod-version>/` or `dist/NeoForge/<mod-version>/`, or import the matching `.mrpack` from the `modrinth/` subfolder into a new instance.
 3. Configure movement and buttons in Controlify. Leave Controlify vibration and **HD Haptics** on for inventory and menu feedback. Disable its **Trigger Effects** if present when Senses handles the triggers. Check Steam Input or DS4Windows if Windows only exposes an Xbox pad.
 4. Enter a world. Walk on different materials, mine a block, and draw a bow. Look for `[Controlify Senses]` and either `Bluetooth HID opened` or `Quad audio: true` in the log. Opening a menu releases the triggers and stops gameplay audio. Configured lights, menu clicks and station feedback can continue. Focus loss and normal exit release the effects.
 
 All feedback features work with a client-only install. Analog bow draw requires server support. A compatible standalone copy of YACL or Controlify can take precedence over the nested mod. Keep one external copy at most per mod ID. Use the build for the same loader and Minecraft version. A NeoForge YACL jar cannot replace a Forge build. Avoid listing these embedded dependencies as required downloads in mod managers. The `standalone/` subfolder holds the adapter for custom setups with separately installed dependencies. Releases before 0.4.0 contain only this adapter.
+
+## Automatic version selection
+
+The universal jar is a loader service. Leave it in `mods` and start Minecraft normally. It reads the Minecraft version from the loader, reconstructs one matching bundle offline and saves it in `.controlify-senses/` inside the instance. Later launches check the file against its expected hash before reusing it. Removing this cache while the game is closed is safe. Never copy the cached file into `mods`.
+
+On Minecraft 26.1 and 26.1.1, the universal NeoForge jar selects Controlify 3.0.1. Early NeoForge builds lack the `TagsUpdatedEvent.ClientPacketReceived` event used by Controlify 4.1. If you have a separate Controlify 4.1 jar on these releases, remove that copy and use the bundled version. Minecraft 26.1.2 continues to use Controlify 4.1.
+
+The loader resolves Controlify and YACL by mod ID. A JarSelector warning ending with **Using Mod File** for an existing dependency indicates that the loader selected the installed copy. Senses leaves your files untouched. Incompatible external versions and multiple loose copies can still cause a loader error. If so, update the external mod or use the bundled copy.
+
+If a launcher rejects early loader services, remove the universal jar and use only the matching client jar under `versions/`. Never install both forms at once. The server build is unchanged.
 
 ## Analog bows and server installation
 
@@ -120,14 +130,19 @@ Use Python 3.12 and JDK 25 on PATH. The build targets Java 17 bytecode, allowing
 ```powershell
 python build.py build
 python build.py test
+python forge1211.py
+python tools/check_selection.py
+python universal.py
 python build.py probe
 ```
 
 Run the hardware checks only with a controller you intend to test. The optional commands `python build.py bluetooth-test` and `python build.py grip-test` send real effects to a paired Bluetooth controller. The first plays two notes followed by a pulse. The second sends two pulses with the speaker disabled.
 
-The build checks SHA-256 hashes for compile dependencies and the Windows SDL and Opus runtimes, compiles both loader adapters and assembles 14 upstream bundles and packs. Run `python forge1211.py` to add the Forge 1.21.1 port after [preparing its build dependencies](port/forge1211/README.md). Run `python tools/check_selection.py` to exercise the real JarJar dependency selectors on the built jars. Dependencies are cached under `.work`. The test runner uses Java assertions with `-ea` so the PCM and report checks run without a game, hardware, or an additional test framework. The optional Windows probe initializes SDL, checks for one Sony pad and one quad endpoint, and opens a silent stream when both exist. It simulates 3.2 seconds of focus loss and checks audio availability on return. It sends no speaker or trigger commands. Java 25 may print a native access warning for JNA.
+The build checks SHA-256 hashes for compile dependencies and the Windows SDL and Opus runtimes, compiles both loader adapters and assembles 16 upstream bundles and packs. Run `python forge1211.py` to add the Forge 1.21.1 port after [preparing its build dependencies](port/forge1211/README.md). Run `python tools/check_selection.py` to exercise the real JarJar dependency selectors on the built jars. Dependencies are cached under `.work`. The test runner uses Java assertions with `-ea` so the PCM and report checks run without a game, hardware, or an additional test framework. The optional Windows probe initializes SDL, checks for one Sony pad and one quad endpoint, and opens a silent stream when both exist. It simulates 3.2 seconds of focus loss and checks audio availability on return. It sends no speaker or trigger commands. Java 25 may print a native access warning for JNA.
 
 [TransformCheck](tools/TransformCheck.java) is an additional offline integration test. See [the runner](tools/transform.py) for inputs. It applies Sponge Mixin to actual client, loader and optional sound-mod bytecode without starting a world. Game jars are local test inputs and are never packaged.
+
+Version 0.5.0-alpha adds the two universal client jars. In isolated launches, Forge 1.20.1 reached Controlify with no external dependencies and with external Controlify. Forge 1.21.1 reached a Minecraft screen with external YACL. NeoForge 1.21.1 reached a Minecraft screen with both external dependencies. A separate NeoForge 26.4 discovery test used FancyModLoader 13.0.0 with a simulated launch context and resolved all three mod IDs exactly once in each of those four configurations. It did not start a Minecraft world.
 
 In 0.4.3-alpha, a Forge 47.4.10 client on 1.20.1 loaded Hands-On Vanilla 1.5.0, Furniture 1.4.0, Let's Do 1.3.2 and Delight 1.9.1 together with Diegesis 1.0.0-beta.28. The launch verified the station hooks and a reversible GLFW attribute change. A separate silent USB probe reopened the DualSense quad stream after simulated focus loss. Actual focus interruptions, station interactions and physical effects need gameplay testing.
 

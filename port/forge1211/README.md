@@ -7,7 +7,7 @@ This unofficial adaptation targets Forge 52.1.22 on Minecraft 1.21.1. It uses th
 1. Run `python build.py build` in the project root using Python 3.12 and JDK 25.
 2. Prepare a clean development instance under `.work/launch` with Minecraft 1.21.1 and [Forge 52.1.22](https://maven.minecraftforge.net/net/minecraftforge/forge/1.21.1-52.1.22/forge-1.21.1-52.1.22-installer.jar). Use the installer with Java 21 and `--installClient .work/launch`. Alternatively copy the matching installed libraries into `.work/launch/libraries` with their Maven directory layout. The client installer needs a launcher profile and Minecraft client. Never redistribute the Minecraft or Forge client jars.
 3. Run `python forge1211.py` and then `python tools/check_selection.py`. The port builder checks [libraries.json](libraries.json) and fetches missing pinned Mojang compile dependencies and Forge MixinExtras. It reads the two pinned NeoForge archives from the 1.21.1 profile in `packs.lock.json`. No network request or binary translation runs at mod startup as part of the port. Controlify itself may check for native drivers.
-4. Install just the resulting Forge 1.21.1 jar from `dist/Forge/<Senses version>/`. For development the nested jars may also be extracted and installed with the adapter in `standalone/`. Use the ported version of YACL or a compatible Forge replacement.
+4. Run `python universal.py` to include this port in the universal Forge client. The individually packaged 1.21.1 client is in `dist/Forge/<Senses version>/versions/`. For development the nested jars may also be extracted and installed with the adapter in `standalone/`. Use the ported version of YACL or a compatible Forge replacement.
 
 ## How it works
 

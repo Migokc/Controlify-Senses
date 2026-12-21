@@ -410,6 +410,88 @@
     ]
   },
   {
+    "minecraft": "26.1",
+    "loader": "neoforge",
+    "loaderVersion": "26.1.0.19-beta",
+    "files": [
+      {
+        "path": "mods/controlify-3.0.1+26.1-neoforge.jar",
+        "hashes": {
+          "sha1": "180a67086d13f2d2c5eae99860523042a4d96612",
+          "sha512": "3bc49e794053413d65cf5c1f11124b6e4c8d7808404260a759435071d079bcbeb90016ca5c6a2beb900426c0d1f273c628083804c6b552fa9f3f32b732058396"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/nqZ3Ued7/controlify-3.0.1%2B26.1-neoforge.jar"
+        ],
+        "fileSize": 7347423,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.9.12+26.1-neoforge.jar",
+        "hashes": {
+          "sha1": "e440c862e47e23dbc25b08e77e600a3cbd926420",
+          "sha512": "2b8937ecc845f84c398d4b6dea6e206c0f9685589c4c3b70b29cc8f04096ffb3a308915993b7480fb7949a60f8fb4f078349a086266d2e0645f5f2529f39c678"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/PnmeODWq/yet_another_config_lib_v3-3.9.12%2B26.1-neoforge.jar"
+        ],
+        "fileSize": 1118761,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      84,
+      0
+    ]
+  },
+  {
+    "minecraft": "26.1.1",
+    "loader": "neoforge",
+    "loaderVersion": "26.1.1.15-beta",
+    "files": [
+      {
+        "path": "mods/controlify-3.0.1+26.1-neoforge.jar",
+        "hashes": {
+          "sha1": "180a67086d13f2d2c5eae99860523042a4d96612",
+          "sha512": "3bc49e794053413d65cf5c1f11124b6e4c8d7808404260a759435071d079bcbeb90016ca5c6a2beb900426c0d1f273c628083804c6b552fa9f3f32b732058396"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/DOUdJVEm/versions/nqZ3Ued7/controlify-3.0.1%2B26.1-neoforge.jar"
+        ],
+        "fileSize": 7347423,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      },
+      {
+        "path": "mods/yet_another_config_lib_v3-3.9.12+26.1-neoforge.jar",
+        "hashes": {
+          "sha1": "e440c862e47e23dbc25b08e77e600a3cbd926420",
+          "sha512": "2b8937ecc845f84c398d4b6dea6e206c0f9685589c4c3b70b29cc8f04096ffb3a308915993b7480fb7949a60f8fb4f078349a086266d2e0645f5f2529f39c678"
+        },
+        "downloads": [
+          "https://cdn.modrinth.com/data/1eAoo2KR/versions/PnmeODWq/yet_another_config_lib_v3-3.9.12%2B26.1-neoforge.jar"
+        ],
+        "fileSize": 1118761,
+        "env": {
+          "client": "required",
+          "server": "unsupported"
+        }
+      }
+    ],
+    "resourceFormat": [
+      84,
+      0
+    ]
+  },
+  {
     "minecraft": "26.1.2",
     "loader": "neoforge",
     "loaderVersion": "26.1.2.130",

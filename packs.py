@@ -51,7 +51,8 @@ def pack_meta(fmt):
 def bundle(out, version, profile, inputs):
     mc, loader = profile['minecraft'], profile['loader']
     base = adapter_jar(out, loader, version)
-    jar = release_dir(out, loader, version) / f'controlify-senses-{version}-{mc}-{loader}.jar'
+    jar = release_dir(out, loader, version) / 'versions' / f'controlify-senses-{version}-{mc}-{loader}.jar'
+    jar.parent.mkdir(parents=True, exist_ok=True)
     descriptor = NEO if loader == 'neoforge' and mc != '1.20.4' else MODS
     required = 'type="required"' if descriptor == NEO else 'mandatory=true'
     entries = []
@@ -99,7 +100,9 @@ side="CLIENT"
         assert z.testzip() is None
         assert json.loads(z.read('pack.mcmeta'))['pack']['description']
         assert [z.read(j['path']) for j in entries] == inputs
-        assert len(tomllib.loads(z.read(descriptor).decode())['dependencies']['controlify_senses']) == 3
+        dependencies = tomllib.loads(z.read(descriptor).decode())['dependencies']['controlify_senses']
+        assert len(dependencies) == 3
+        assert next(d for d in dependencies if d['modId']=='minecraft')['versionRange'] == f'[{mc}]'
     return jar
 
 

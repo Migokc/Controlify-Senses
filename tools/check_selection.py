@@ -9,10 +9,10 @@ from build import OUT, VERSION
 from packs import release_dir
 inputs = json.loads(Path('tools/selection.lock.json').read_text())
 for version, pattern in [('0.3.19','*-1.20.1-forge.jar'),('0.3.26','*-1.21.1-forge.jar')]:
-    jars = list(release_dir(OUT,'forge',VERSION).glob('controlify-senses-'+VERSION+pattern[1:]))
+    jars = list(release_dir(OUT,'forge',VERSION).joinpath('versions').glob('controlify-senses-'+VERSION+pattern[1:]))
     if version == '0.3.19':
-        jars += list(release_dir(OUT,'neoforge',VERSION).glob('controlify-senses-'+VERSION+'-*-neoforge.jar'))
-        assert len(jars) == 14
+        jars += list(release_dir(OUT,'neoforge',VERSION).joinpath('versions').glob('controlify-senses-'+VERSION+'-*-neoforge.jar'))
+        assert len(jars) == len(json.loads(Path('packs.lock.json').read_text()))
     elif not jars:
         continue
     cp = [Path('.work/guava.jar')]

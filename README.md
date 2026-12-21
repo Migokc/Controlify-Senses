@@ -5,7 +5,9 @@
 Walk from wool onto gravel and feel the change in the grips. Mine stone with your fist, then switch to a pickaxe and feel R2 ease up. Controlify Senses uses the sounds Minecraft actually plays, so a resource pack can change how a block feels.
 
 > **Alpha · Windows x64 · USB and Bluetooth**<br>
-> This repository currently provides source code only. [Build a local copy](#build-from-source) to try it. No downloadable jars have been published yet.
+> Download **0.5.1-alpha** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.1-alpha/controlify-senses-0.5.1-alpha-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.1-alpha/controlify-senses-0.5.1-alpha-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
+
+For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remove any separate Controlify 4.1 jar and use the bundled version. [Installation guide](GUIDE.md#install) · [All releases](https://github.com/Migokc/Controlify-Senses/releases)
 
 [Setup and settings](GUIDE.md) · [Supported versions](#supported-versions) · [Server setup](#analog-bows-and-multiplayer) · [Report a bug](https://github.com/Migokc/Controlify-Senses/issues/new)
 
@@ -28,27 +30,31 @@ Walk from wool onto gravel and feel the change in the grips. Mine stone with you
 | Forge | 1.20.1, [1.21.1](port/forge1211/README.md) |
 | NeoForge | 1.20.4, 1.20.6 |
 | NeoForge | 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 |
-| NeoForge | 26.1.2, 26.2, 26.3, 26.4 |
+| NeoForge | 26.1, 26.1.1, 26.1.2, 26.2, 26.3, 26.4 |
 
 The client targets one **DualSense or DualSense Edge**. Testing so far has focused on the standard DualSense. Bluetooth behavior can vary by adapter. NeoForge 26.4 uses a beta loader.
 
 ## Build from source
 
-Install **Python 3.12** and **JDK 25** on Windows. Make sure `python`, `java` and `javac` are on your PATH. From the repository root, run these commands in PowerShell.
+Install **Python 3.12** and **JDK 25** on Windows. Prepare the [Forge 1.21.1 development libraries](port/forge1211/README.md#build) for the port step. Make sure `python`, `java` and `javac` are on your PATH. From the repository root, run these commands in PowerShell.
 
 ```powershell
 python build.py build
 python build.py test
+python forge1211.py
 python tools/check_selection.py
+python universal.py
 ```
 
-The first build downloads pinned dependencies and checks their hashes. It builds 14 client targets and the dedicated server jars. **Forge 1.21.1** uses an unofficial port of Controlify and YACL and requires [an additional build step](port/forge1211/README.md#build).
+The first build downloads pinned dependencies and checks their hashes. The port step adds Forge 1.21.1. The final command packages all 17 targets into two offline client jars. It verifies each target against the original build, checks cache reuse and tests recovery from a corrupt cache.
 
 ### Install your build
 
-1. Open `dist/Forge/<mod-version>/` or `dist/NeoForge/<mod-version>/`. Copy the **one jar matching your Minecraft version** into your instance's `mods` folder. The bundled client includes Controlify and YetAnotherConfigLib (YACL).
+1. Open `dist/Forge/<mod-version>/` or `dist/NeoForge/<mod-version>/`. Copy the **single jar at the top of your loader’s folder** into `mods`. Replace any older Senses jar. The loader selects your Minecraft version automatically. For legacy NeoForge 1.20.1 use the Forge jar.
 2. Connect by USB with the controller's four-channel audio device enabled, or pair over Bluetooth and unplug USB. Close DSX and other tools that control the same pad. Keep Minecraft audio on your usual speakers or headphones.
 3. In Controlify, enable **HD Haptics**. If Senses manages your triggers, turn off Controlify's **Trigger Effects** where available.
+
+Both jars include Controlify and YetAnotherConfigLib (YACL). An existing compatible copy of either mod can stay installed. Keep at most one external jar per mod, built for your loader and Minecraft version. See [how automatic selection works](GUIDE.md#automatic-version-selection).
 
 For Modrinth, import the matching `.mrpack` from the build's `modrinth/` folder into a new instance. The `standalone/` adapter is for custom setups with separately installed dependencies.
 

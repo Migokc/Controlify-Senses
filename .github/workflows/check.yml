@@ -18,3 +18,5 @@ jobs:
       - run: python build.py build
       - run: python build.py test
       - run: python tools/check_selection.py
+      # CI does not install the separate Forge 1.21.1 port toolchain.
+      - run: python universal.py --partial

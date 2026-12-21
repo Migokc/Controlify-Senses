@@ -46,6 +46,10 @@ The client station's action result drives short, rate-limited grip cues. Server-
 
 [Controlify](https://github.com/isXander/Controlify) and [Controlify Forgified](https://modrinth.com/mod/controlify-forgified) identify their license as LGPL-3.0-or-later. A port and redistribution are generally permitted subject to the license terms. The project name signals compatibility only. No endorsement, trademark permission or right to third-party artwork is assumed.
 
+The universal client registers an early FML locator. Forge uses an IModLocator, as does NeoForge 20.4. Later NeoForge releases use IModFileCandidateLocator. The locator submits one regular mod file before dependency resolution. All locator classes live outside the game's mod packages.
+
+The packer groups identical file contents by the versions using them. It keeps ZIP metadata per version, including the original entry order, resources and nested jars. Only the groups referenced by the selected recipe are read. Reconstructed files must match the SHA-256 digest of the versioned build before they replace the cache. The bootstrap makes no network requests.
+
 Bundled clients use the [Forge](https://docs.minecraftforge.net/en/fg-6.x/dependencies/jarinjar/) and [NeoForge](https://docs.neoforged.net/toolchain/docs/dependencies/jarinjar/) JarJar mechanism. The two dependency jars retain their own mod IDs and their transitive dependencies. YACL uses the same Maven coordinate as the copy nested inside Controlify LTS. A separate mod with the same ID can win resolution. The outer jar declares compatible version ranges, and each pack has an empty download list. The loose adapter remains available for replacement libraries.
 
 The 1.21.1 Forge port translates the two pinned mods during the build. Compatible references are remapped with ASM. Forge-specific code handles startup, configuration, client events, resource loading, and registration. The port replaces NeoForge MixinExtras with Forge MixinExtras and moves YACL to the outer dependency list. See [the port](port/forge1211/) and the bundled change notices. Other bundles preserve upstream jars byte for byte.
