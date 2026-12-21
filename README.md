@@ -78,4 +78,10 @@ Install these mods separately on compatible versions.
 
 When [reporting an issue](https://github.com/Migokc/Controlify-Senses/issues/new), include the Minecraft, loader and Senses versions, your controller model, USB or Bluetooth, and steps to reproduce. Include relevant `[Controlify Senses]` log lines after removing personal details.
 
-This is an independent project, unaffiliated with Controlify, Sony, Mojang or Microsoft. See the [design notes](DESIGN.md) and [third-party notices](NOTICE.md) for implementation details, upstream sources and licenses. The original Senses code is all rights reserved unless a file states otherwise.
+This is an independent project, unaffiliated with Controlify, Sony, Mojang or Microsoft. See the [design notes](DESIGN.md) for implementation details.
+
+## License
+
+Controlify Senses is licensed under the [GNU Lesser General Public License, version 3 or later](LICENSE) (`LGPL-3.0-or-later`). The LGPL incorporates the [GPLv3 terms](licenses/GPL-3.0.txt).
+
+[`BluetoothReport.java`](src/main/dev/senses/BluetoothReport.java) remains under [MPL-2.0](licenses/MPL-2.0.txt). Bundled libraries and other third-party material retain their own licenses. See [NOTICE.md](NOTICE.md) for attribution, sources and exceptions.

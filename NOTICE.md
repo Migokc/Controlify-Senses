@@ -1,5 +1,11 @@
 # Controlify Senses is an unofficial add-on
 
+Copyright © 2026 Migokc and Controlify Senses contributors.
+
+The original Controlify Senses code is free software. You may redistribute and modify it under the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 or, at your option, any later version (LGPL-3.0-or-later). It comes without any warranty, including the implied warranties of merchantability and fitness for a particular purpose. The [project repository](https://github.com/Migokc/Controlify-Senses) provides the source and build scripts. The LGPLv3 and GPLv3 texts accompany the code.
+
+Files with separate license notices and third-party components retain their respective licenses.
+
 This independent project is unaffiliated with isXander, EchoEllet, Sony, Mojang, Microsoft or the mod loaders. The loose adapter contains no Controlify or YACL binary. Bundled editions include replaceable copies under META-INF/jarjar. META-INF/senses-inputs.json lists the original downloads and hashes. The unofficial Forge 1.21.1 port changes the loader code and packaging of both libraries. See META-INF/forge-port.txt and META-INF/port-source inside those libraries. Install compatible external jars or use the loose adapter with separate libraries to replace them. No restrictions are imposed on modification of the LGPL libraries or reverse engineering to debug such modifications.
 
 * [Controlify](https://github.com/isXander/Controlify) by isXander and contributors uses LGPL-3.0-or-later. [3.0.1 LTS source](https://github.com/isXander/Controlify/tree/fd816773a67cc41d4fa242911eae4cc6e36bca12) and [4.1.0 source](https://github.com/isXander/Controlify/tree/4.1.0).

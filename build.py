@@ -11,6 +11,7 @@ os.chdir(ROOT)
 CACHE = Path('.work')
 OUT = Path('dist')
 VERSION = '0.5.1-alpha'
+PROJECT_NOTICES = ('META-INF/NOTICE.md', 'META-INF/LGPL-3.0.txt', 'META-INF/GPL-3.0.txt')
 INPUTS = {
     'opus.zip': ('https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl-opus/3.4.3/lwjgl-opus-3.4.3-natives-windows.jar', 'fc0e9d025c768912326799f0c3735cfd17ee0626507dbbb0e72bb6131e2baecc'),
     'guava.jar': ('https://repo.maven.apache.org/maven2/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar', 'bc65dea7cfd9e4dacf8419d8af0e741655857d27885bb35d943d7187fc3a8fce'),
@@ -57,6 +58,8 @@ def compile_java(folder, sources, cp):
 
 
 def build(loader, cp):
+    if Path('LICENSE').read_bytes() != Path('licenses/LGPL-3.0.txt').read_bytes():
+        raise ValueError('The packaged LGPL text must match LICENSE')
     neo = loader == 'neoforge'
     api = 'net.neoforged.neoforge' if neo else 'net.minecraftforge'
     annotation = 'net.neoforged.fml.common.Mod' if neo else 'net.minecraftforge.fml.common.Mod'
@@ -84,6 +87,8 @@ def build(loader, cp):
             z.write('licenses/MPL-2.0.txt','META-INF/MPL-2.0.txt')
             z.write('src/main/dev/senses/BluetoothReport.java','META-INF/source/dev/senses/BluetoothReport.java')
             z.write('NOTICE.md','META-INF/NOTICE.md')
+            z.write('LICENSE', 'META-INF/LGPL-3.0.txt')
+            z.write('licenses/GPL-3.0.txt', 'META-INF/GPL-3.0.txt')
             # The loose adapter spans the old and new pack metadata schemas.
             first = 22 if neo else 15
             z.writestr('pack.mcmeta', json.dumps({'pack': {
@@ -106,7 +111,7 @@ def build(loader, cp):
         for name in client.namelist():
             if name.startswith(('dev/senses/Access','dev/senses/BowDraw','dev/senses/BowNetwork',
                                 'dev/senses/ControlifySenses','dev/senses/mixin/BowItemMixin')) or name in (
-                    'META-INF/MANIFEST.MF','META-INF/mods.toml','META-INF/neoforge.mods.toml','pack.mcmeta','META-INF/NOTICE.md'):
+                    'META-INF/MANIFEST.MF','META-INF/mods.toml','META-INF/neoforge.mods.toml','pack.mcmeta', *PROJECT_NOTICES):
                 z.writestr(name,client.read(name))
         mixins=json.loads(client.read('senses.mixins.json'))
         del mixins['client']

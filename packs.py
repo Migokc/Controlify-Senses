@@ -94,13 +94,15 @@ side="CLIENT"
         z.writestr(descriptor, metadata)
         z.writestr(JARJAR+'metadata.json', json.dumps(dict(jars=entries), indent=2))
         z.writestr('META-INF/senses-inputs.json', json.dumps(profile, indent=2))
-        for license in ('LGPL-3.0.txt', 'GPL-3.0.txt'):
-            z.write('licenses/'+license, 'META-INF/'+license)
     with ZipFile(jar) as z:
         assert z.testzip() is None
         assert json.loads(z.read('pack.mcmeta'))['pack']['description']
         assert [z.read(j['path']) for j in entries] == inputs
-        dependencies = tomllib.loads(z.read(descriptor).decode())['dependencies']['controlify_senses']
+        manifest = tomllib.loads(z.read(descriptor).decode())
+        assert manifest['license'] == 'LGPL-3.0-or-later'
+        assert z.read('META-INF/LGPL-3.0.txt') == Path('LICENSE').read_bytes()
+        assert z.read('META-INF/GPL-3.0.txt') == Path('licenses/GPL-3.0.txt').read_bytes()
+        dependencies = manifest['dependencies']['controlify_senses']
         assert len(dependencies) == 3
         assert next(d for d in dependencies if d['modId']=='minecraft')['versionRange'] == f'[{mc}]'
     return jar
