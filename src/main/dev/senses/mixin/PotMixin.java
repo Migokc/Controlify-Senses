@@ -15,10 +15,12 @@ abstract class PotMixin {
     @Unique private float senses$x,senses$z;
     @Inject(method="moveSpoon",at=@At("HEAD"),require=0)
     private void senses$ladle(@Coerce Object view,float dt,boolean stirred,CallbackInfo ci) {
-        Stations.Motion motion=stroking ? Stations.gyro(view,dt,true) : null;
-        if (motion==null) { senses$gyro=false; return; }
-        if (!senses$gyro) { senses$x=tipX; senses$z=tipZ; }
+        if (!stroking || !Stations.gyroEnabled()) { senses$gyro=false; return; }
+        Stations.Motion motion=Stations.gyro(view,dt,true);
+        // Hold the tip on a missing sample instead of letting the cursor stir.
+        if (!senses$gyro || motion==null) { senses$x=tipX; senses$z=tipZ; }
         senses$gyro=true;
+        if (motion==null) return;
         senses$x+=motion.roll()*spoonReach*4;
         senses$z+=motion.down()*spoonReach*4;
         double radius=Math.hypot(senses$x,senses$z);

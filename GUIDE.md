@@ -94,7 +94,7 @@ Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mo
 
 1. Open **Advanced → Senses** and leave **Station cursor** on. The Controlify virtual mouse can be used with the stick alone. To add motion, try **Station gyro** at **35%** and save. It defaults to zero and requires a controller with gyro available to Controlify.
 2. Focus the cooking pot and grab the ladle with Controlify's virtual mouse click. Roll the controller side to side and tilt its nose up and down to trace a circle. Turning left or right (yaw) has no effect on stirring.
-3. At the cutting board, aim with the stick or touchpad. Gyro activates as soon as the tool appears. Keep aiming at the mark and use the motion below. You can still click normally.
+3. At the cutting board, aim with the stick or touchpad. Gyro activates as soon as the tool appears. Keep aiming at the mark and use the motion below. With **Station gyro** above zero, only motion can perform board strokes and stir the pot. Buttons still grab and release the ladle, move ingredients and assemble dishes. Set **Station gyro** to **0%** to restore clicks and cursor stirring, including if your controller disconnects.
 4. Adjust **Station feedback** to feel stirring, cuts, skillet tosses, pouring and controls. The pot uses brown noise that grows with the ladle's actual speed up to the station's swirl limit. The knife uses the cutting sound played by Farmer's Delight, so muting that sound also mutes the cutting feedback.
 5. Enable Controlify's **HD Haptics** for inventory navigation. Moving across slots in the Diegesis inventory drawer requests Controlify's own navigation cue. Moving within a single slot should stay quiet.
 

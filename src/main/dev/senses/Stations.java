@@ -121,8 +121,11 @@ public final class Stations {
                 -pitch/(integrated?dt:1),dt);
     }
 
+    // Input ownership follows the setting even between samples or when the pad disconnects.
+    public static boolean gyroEnabled() { return Client.CONFIG.stationGyro>0; }
+
     public static Motion gyro(Object station,float dt,boolean ladle) {
-        if (minecraft==null || !windowActive || Client.CONFIG.stationGyro<=0 || dt<=0 || dt>.15 || !inStation()) return null;
+        if (minecraft==null || !windowActive || !gyroEnabled() || dt<=0 || dt>.15 || !inStation()) return null;
         try {
             if (!(boolean)call(station,"isFocused")) return null;
             if (controlify==null) {

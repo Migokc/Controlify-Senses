@@ -21,6 +21,13 @@ abstract class BoardMixin {
     @Unique private final BoardMotion senses$motion=new BoardMotion();
     @Unique private Item senses$visible;
 
+    // Only intercept tool strokes. Keep the native handlers for placing, taking and assembling.
+    @Redirect(method={"onEvent","onItemClick"},at=@At(value="INVOKE",
+        target="Lcom/pockyl/handson_delight/client/BoardBehavior;chop(Lcom/pockyl/diegesis/api/client/StationView;)V"),require=0)
+    private void senses$manualStroke(@Coerce Object board,StationView view) {
+        if (!Stations.gyroEnabled()) chop(view);
+    }
+
     @Inject(method="onClose",at=@At("HEAD"),require=0)
     private void senses$drop(CallbackInfo ci) { senses$visible=null; senses$motion.reset(); }
 

@@ -136,6 +136,20 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
             if (calls < entry.getValue()) throw new AssertionError(name+" injections: "+calls);
             if (name.endsWith(".VirtualMouseHandler")) verifyMouse(node);
             if (name.endsWith(".BoardBehavior")) {
+                for (String input : List.of("onEvent","onItemClick")) {
+                    MethodNode handler=node.methods.stream().filter(m -> m.name.equals(input)).findFirst().orElseThrow();
+                    int gated=0;
+                    for (AbstractInsnNode instruction : handler.instructions) {
+                        if (!(instruction instanceof MethodInsnNode call)) continue;
+                        if (call.name.equals("chop")) throw new AssertionError("Ungated board stroke in "+input);
+                        if (call.name.contains("senses$manualStroke")) gated++;
+                    }
+                    if (gated!=1) throw new AssertionError("Expected one board input gate in "+input);
+                }
+                if (node.methods.stream().filter(m -> m.name.contains("senses$cut"))
+                        .flatMap(m -> Arrays.stream(m.instructions.toArray()))
+                        .noneMatch(i -> i instanceof MethodInsnNode c && c.name.equals("chop")))
+                    throw new AssertionError("Gyro stroke no longer calls chop");
                 for (String hook : List.of("begin","knifeHeight","toolHeight","cut","drop")) {
                     String target=switch(hook) {
                         case "toolHeight" -> "moveTool";
