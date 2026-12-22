@@ -199,9 +199,9 @@ final class Device implements AutoCloseable {
         return (wireless!=null && wireless.hdReady()) || (usb!=null && usb.hd!=null);
     }
 
-    void hdFocus(boolean focused) {
-        if (usb!=null) usb.focus(focused,System.nanoTime()/1_000_000);
-        if (wireless!=null) wireless.hdFocus(focused);
+    void hdFocus(boolean focused,boolean enabled) {
+        if (usb!=null) usb.focus(focused,System.nanoTime()/1_000_000,enabled);
+        if (wireless!=null) wireless.hdFocus(focused && enabled);
     }
 
     private boolean wirelessReady() {

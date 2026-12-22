@@ -10,6 +10,9 @@ public final class Client {
     record State(LocalSounds.Point position, boolean mining, boolean enabled) {}
     static final State IDLE = new State(null,false,false);
     static volatile State state = IDLE;
+    private static volatile ControllerInput input=ControllerInput.OTHER;
+    static boolean controllerActive() { return input==ControllerInput.ACTIVE; }
+    public static boolean keyboardOnly() { return input==ControllerInput.KEYBOARD; }
     private static Device device;
     private static boolean disabled;
     private static long retryAt;
@@ -26,7 +29,9 @@ public final class Client {
     static HdAudio openHd(boolean allowUsb) throws IOException {
         if (disabled) return null;
         if (device == null) device = new Device(CONFIG,MIXER);
-        return device.openHd(allowUsb);
+        HdAudio hd=device.openHd(allowUsb);
+        if (hd!=null) hd.focus(controllerActive());
+        return hd;
     }
 
     static void hdInstalled(Object controller) {
@@ -59,6 +64,7 @@ public final class Client {
     }
 
     public static boolean suppress(Object event) {
+        if (keyboardOnly()) return true;
         if (!state.enabled || !CONFIG.suppress || CONFIG.haptics == 0) return false;
         try {
             return Damage.replaced(call(event,"id").toString(), CONFIG);
@@ -92,11 +98,12 @@ public final class Client {
         disabled=false;
         try {
             boolean focused=(boolean)call(mc,"isWindowActive/m_91302_");
-            Stations.observe(mc,focused);
-            if (focused) ControlifyHd.maintain();
             Trackpad.tick(mc,focused);
-            if (!focused || Stations.screen(mc)!=null || field(mc,"player/f_91074_")==null) BowInput.clear();
-            if (device!=null) device.hdFocus(focused);
+            input=ControllerInput.read(input,focused);
+            boolean active=focused && controllerActive();
+            Stations.observe(mc,active);
+            if (!active || Stations.screen(mc)!=null || field(mc,"player/f_91074_")==null) BowInput.clear();
+            if (device!=null) device.hdFocus(focused,active);
             Object player = field(mc,"player/f_91074_");
             Object world = field(mc,"level/f_91073_");
             Object mode = field(mc,"gameMode/f_91072_");
@@ -124,8 +131,7 @@ public final class Client {
                 preview=null;
                 previewTicks=0;
             }
-            if (player == null || world == null || mode == null || (boolean)call(mc,"isPaused/m_91104_")
-                    || !focused
+            if (!active || player == null || world == null || mode == null || (boolean)call(mc,"isPaused/m_91104_")
                     || !(boolean)call(field(mc,"mouseHandler/f_91067_"),"isMouseGrabbed/m_91600_")
                     || !(boolean)call(player,"isAlive/m_6084_") || (boolean)call(player,"isSpectator/m_5833_")) {
                 state = IDLE;
@@ -134,9 +140,9 @@ public final class Client {
                 previousUseTicks = 0;
                 damage.reset();
                 PEARLS.reset();
-                Object screen = focused ? Stations.screen(mc) : null;
+                Object screen = active ? Stations.screen(mc) : null;
                 boolean station = Stations.focused(screen) && CONFIG.stations>0 && CONFIG.haptics>0;
-                if (focused && (Lights.configured(CONFIG) || station)) {
+                if (active && (Lights.configured(CONFIG) || station)) {
                     if (device == null) device = new Device(CONFIG,MIXER);
                     device.health=player==null ? 1 : health(player);
                     device.menu(Lights.context(screen==null ? "" : screen.getClass().getSimpleName()),station);
@@ -201,6 +207,7 @@ public final class Client {
     }
 
     public static void shutdown() {
+        input=ControllerInput.OTHER;
         FISHING.reset();
         Fullscreen.restore();
         Trackpad.reset();

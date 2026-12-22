@@ -11,6 +11,12 @@
 
 All feedback features work with a client-only install. Analog bow draw requires server support. A compatible standalone copy of YACL or Controlify can take precedence over the nested mod. Keep one external copy at most per mod ID. Use the build for the same loader and Minecraft version. A NeoForge YACL jar cannot replace a Forge build. Avoid listing these embedded dependencies as required downloads in mod managers. The `standalone/` subfolder holds the adapter for custom setups with separately installed dependencies. Releases before 0.4.0 contain only this adapter.
 
+## Switching input devices
+
+When Controlify switches to keyboard and mouse, Senses releases the adaptive triggers, stops speaker and grip effects, and gives up control of the lights. Menu and station cues also pause. Use the DualSense again to resume. Touching the pad in a menu can switch you back to controller input.
+
+Turn on **Mixed Input** in Controlify to keep feedback active while using the keyboard or mouse alongside the selected DualSense. The **Speaker & grip test** and **Preview lights** buttons still work when clicked with a mouse.
+
 ## Automatic version selection
 
 The universal jar is a loader service. Leave it in `mods` and start Minecraft normally. It reads the Minecraft version from the loader, reconstructs one matching bundle offline and saves it in `.controlify-senses/` inside the instance. Later launches check the file against its expected hash before reusing it. Removing this cache while the game is closed is safe. Never copy the cached file into `mods`.

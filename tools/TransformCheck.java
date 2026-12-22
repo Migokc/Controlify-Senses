@@ -122,6 +122,7 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
                     targets.put(base+"impl.screenop.behaviours.virtualmouse.CursorRenderBehaviour",1);
                 }
                 targets.put(base+prefix+"driver.sdl.SDLCommonDriver",1);
+                if (prefix.isEmpty()) targets.put(base+"controller.haptic.HDHapticComponent",2);
                 targets.put(base+(prefix.isEmpty()?"Controlify":"impl.controllermanager.ControllerCoordinator"),1);
                 targets.put(base+(prefix.isEmpty()?"rumble.RumbleManager":"impl.feedback.FeedbackEngine"),prefix.isEmpty()?1:2);
             }

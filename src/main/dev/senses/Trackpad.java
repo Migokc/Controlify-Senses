@@ -64,8 +64,10 @@ public final class Trackpad {
                 if (screen!=null && (output.navigating() || !(boolean)call(mode,"isController"))) release(api);
                 return;
             }
-            if (!(boolean)call(mode,"isController"))
-                call(api,"setInputMode",mode.getClass().getField("CONTROLLER").get(null));
+            if (!(boolean)call(mode,"isController")) {
+                String target=ControllerInput.mixed(api,pad) ? "MIXED" : "CONTROLLER";
+                call(api,"setInputMode",mode.getClass().getField(target).get(null));
+            }
             if (current!=Stations.screen(mc)) { reset(); return; }
             Object window=call(mc,"getWindow/m_91268_");
             width=(int)call(window,"getScreenWidth/m_85443_");

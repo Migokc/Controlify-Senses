@@ -7,7 +7,7 @@
 Walk from wool onto gravel and feel the change in the grips. Mine stone with your fist, then switch to a pickaxe and feel R2 ease up. Controlify Senses uses the sounds Minecraft actually plays, so a resource pack can change how a block feels.
 
 > **Alpha · Windows x64 · USB and Bluetooth**<br>
-> Download **0.5.4-alpha** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.4-alpha/controlify-senses-0.5.4-alpha-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.4-alpha/controlify-senses-0.5.4-alpha-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
+> Download **0.5.5-alpha** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.5-alpha/controlify-senses-0.5.5-alpha-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.5-alpha/controlify-senses-0.5.5-alpha-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
 
 For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remove any separate Controlify 4.1 jar and use the bundled version. [Installation guide](GUIDE.md#install) · [All releases](https://github.com/Migokc/Controlify-Senses/releases)
 
@@ -24,6 +24,8 @@ For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remo
 | Touchpad | Point anywhere on the pad to reach the corresponding spot on the screen. Touch works even in menus where Controlify's virtual mouse is disabled. The fading cursor trail is optional. |
 
 [Controlify](https://github.com/isXander/Controlify) handles buttons, movement and menus. Senses adds its settings under **Controlify → Advanced → Senses**. Try **Speaker & grip test** or **Preview lights** before entering a world.
+
+Senses pauses automatic feedback when Controlify switches to keyboard and mouse. Use the DualSense again to resume, or enable **Mixed Input** in Controlify to keep feedback active while switching devices.
 
 ## Supported versions
 

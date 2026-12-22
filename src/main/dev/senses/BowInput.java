@@ -17,7 +17,7 @@ public final class BowInput {
     public static void sample(Object mc) {
         try {
             Object player=field(mc,"player/f_91074_");
-            if (player==null || !Client.CONFIG.analogBow || Stations.screen(mc)!=null ||
+            if (!Client.controllerActive() || player==null || !Client.CONFIG.analogBow || Stations.screen(mc)!=null ||
                     !(boolean)call(mc,"isWindowActive/m_91302_")) { clear(); return; }
             boolean using=(boolean)call(player,"isUsingItem/m_6117_");
             // Never hold the use binding on behalf of a bow while Minecraft is resolving a click.

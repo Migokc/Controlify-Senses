@@ -12,7 +12,6 @@ public final class ControlifyHd {
     private static final String PREFIX = "dev.isxander.controlify.";
 
     private static long nextCheck;
-    private static boolean modernApi;
     private static WeakReference<Object> bridged = new WeakReference<>(null);
     // Controlify may retain the component across a transport change. Its original
     // sink must then follow the new writer instead of feeding a stopped queue.
@@ -31,17 +30,11 @@ public final class ControlifyHd {
             };
         }
     }
-    static void maintain() {
+    static void maintain(Object controller) {
         long now=System.nanoTime();
         if (now<nextCheck) return;
         nextCheck=now+1_000_000_000L;
-        try {
-            Object api;
-            try { api=Stations.api(modernApi); }
-            catch (ClassNotFoundException missing) { modernApi=true; api=Stations.api(true); }
-            Object controller=((Optional<?>)call(api,"getCurrentController")).orElse(null);
-            if (controller!=null && !Client.hdReady(controller)) attach(controller);
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError unavailable) {}
+        if (!Client.hdReady(controller)) attach(controller);
     }
 
     public static void attach(Object controller) {

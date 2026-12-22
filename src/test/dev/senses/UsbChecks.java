@@ -60,6 +60,17 @@ final class UsbChecks {
         usb.focus(true,9700);
         usb.step(9701,settings,0);
         assert opens==3;
+        hd.write(new float[]{.6f,-.6f},1);
+        assert hd.queued()==1;
+        usb.focus(true,9702,false);
+        hd.write(new float[]{.6f,-.6f},1);
+        assert hd.queued()==0 : "Keyboard must clear and mute grip cues";
+        usb.focus(true,9703,true);
+        usb.step(9704,settings,0);
+        assert last[2]==0 && last[3]==0 && opens==3 : "No stale click or audio restart";
+        hd.write(new float[]{.6f,-.6f},1);
+        usb.step(9705,settings,0);
+        assert last[2]>0 && last[3]<0;
         usb.focus(false,9800);
         endpoint=9;
         usb.focus(true,20000);

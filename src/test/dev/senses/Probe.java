@@ -41,10 +41,10 @@ public final class Probe {
                 if (!device.tick(Effects.FREE,true))
                     throw new IllegalStateException("Audio device failed: " + device.sdl.SDL_GetError());
                 Device.log("Silent quad stream opened");
-                device.hdFocus(false);
+                device.hdFocus(false,false);
                 device.tick(Effects.FREE,false);
                 Thread.sleep(3200);
-                device.hdFocus(true);
+                device.hdFocus(true,true);
                 // The worker owns the stream. Allow it to service the focus event before checking.
                 Thread.sleep(150);
                 for (int i=0;i<60 && !device.tick(Effects.FREE,true);i++) Thread.sleep(50);

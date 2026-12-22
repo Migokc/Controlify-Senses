@@ -28,7 +28,11 @@ final class UsbAudio implements AutoCloseable {
     }
 
     void focus(boolean focused,long now) {
-        if (hd!=null) hd.focus(focused);
+        focus(focused,now,true);
+    }
+
+    void focus(boolean focused,long now,boolean enabled) {
+        if (hd!=null) hd.focus(focused && enabled);
         if (!focused && !away) awaySince=now;
         if (focused && away && now-awaySince>=3000) reopen=true;
         away=!focused;
