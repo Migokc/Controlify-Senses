@@ -4,8 +4,8 @@
   "package": "dev.senses.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": ["BowItemMixin"],
-  "client": ["ClientMixin", "BowReleaseMixin", "BowKeyMixin", "BowDisplayMixin", "PearlMixin", "BufferMixin", "ChannelMixin", "PlaybackMixin", "PhysicsMixin",
-             "FishingMixin", "StationMixin", "StationMenuMixin", "StationInputMixin", "StationMouseMixin", "ModernStationMouseMixin", "ModernCursorMixin",
+  "client": ["ClientMixin", "MiningMixin", "LocalActionMixin", "BowReleaseMixin", "BowKeyMixin", "BowDisplayMixin", "PearlMixin", "BufferMixin", "ChannelMixin", "PlaybackMixin", "BoundSoundMixin", "PhysicsMixin",
+             "FishingMixin", "PotMixin", "BoardMixin", "StationMixin", "StationMenuMixin", "StationInputMixin", "StationMouseMixin", "ModernStationMouseMixin", "ModernCursorMixin",
              "HdDriverMixin", "BluetoothWarningMixin", "ModernBluetoothWarningMixin",
              "RumbleMixin", "FeedbackMixin", "AdvancedMixin", "ModernSettingsMixin"],
   "injectors": { "defaultRequire": 1 }

@@ -9,6 +9,11 @@ final class UsbAudio implements AutoCloseable {
     private final IntSupplier findEndpoint;
     private final Mixer mixer;
     private final short[] samples=new short[Mixer.FRAMES*4];
+    volatile HdAudio hd;
+    HdAudio attachHd(Settings settings) {
+        if (hd==null) hd=new HdAudio(settings,()->{},false);
+        return hd;
+    }
     private Pointer stream;
     private long retryAt=Long.MIN_VALUE, lastWrite;
     private long awaySince;
@@ -23,6 +28,7 @@ final class UsbAudio implements AutoCloseable {
     }
 
     void focus(boolean focused,long now) {
+        if (hd!=null) hd.focus(focused);
         if (!focused && !away) awaySince=now;
         if (focused && away && now-awaySince>=3000) reopen=true;
         away=!focused;
@@ -51,6 +57,7 @@ final class UsbAudio implements AutoCloseable {
             return true;
         }
         mixer.render(samples,settings,volume);
+        if (hd!=null) hd.mix(samples);
         if (sdl.SDL_PutAudioStreamData(stream,samples,samples.length*2)==0)
             return retry(now,"write failed");
         lastWrite=now;

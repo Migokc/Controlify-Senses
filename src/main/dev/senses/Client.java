@@ -6,8 +6,9 @@ import static dev.senses.Access.*;
 public final class Client {
     static final Settings CONFIG = Settings.read();
     static final Mixer MIXER = new Mixer();
-    record State(double x, double y, double z, boolean mining, boolean enabled) {}
-    static final State IDLE = new State(0,0,0,false,false);
+    public static final LocalSounds SOUNDS = new LocalSounds();
+    record State(LocalSounds.Point position, boolean mining, boolean enabled) {}
+    static final State IDLE = new State(null,false,false);
     static volatile State state = IDLE;
     private static Device device;
     private static boolean disabled;
@@ -22,10 +23,10 @@ public final class Client {
     }
     private static java.lang.ref.WeakReference<Object> hdController = new java.lang.ref.WeakReference<>(null);
 
-    static HdAudio openHd() throws IOException {
-        if (disabled || CONFIG.bluetooth.equals("Off")) return null;
+    static HdAudio openHd(boolean allowUsb) throws IOException {
+        if (disabled) return null;
         if (device == null) device = new Device(CONFIG,MIXER);
-        return device.openHd();
+        return device.openHd(allowUsb);
     }
 
     static void hdInstalled(Object controller) {
@@ -85,12 +86,14 @@ public final class Client {
     }
 
     public static void tick(Object mc) {
+        Object miningStep = Mining.takeStep();
         Fullscreen.update(mc,CONFIG.keepFullscreen);
         if (disabled && System.nanoTime()-retryAt<0) return;
         disabled=false;
         try {
             boolean focused=(boolean)call(mc,"isWindowActive/m_91302_");
             Stations.observe(mc,focused);
+            if (focused) ControlifyHd.maintain();
             Trackpad.tick(mc,focused);
             if (!focused || Stations.screen(mc)!=null || field(mc,"player/f_91074_")==null) BowInput.clear();
             if (device!=null) device.hdFocus(focused);
@@ -100,6 +103,7 @@ public final class Client {
             if (previewTicks > 0 && focused
                     && !(boolean)call(field(mc,"mouseHandler/f_91067_"),"isMouseGrabbed/m_91600_")) {
                 state = IDLE;
+                SOUNDS.reset();
                 FISHING.reset();
                 if (device == null) device = new Device(CONFIG,MIXER);
                 if (previewTicks == 60) device.tick(Effects.FREE,false);
@@ -125,6 +129,7 @@ public final class Client {
                     || !(boolean)call(field(mc,"mouseHandler/f_91067_"),"isMouseGrabbed/m_91600_")
                     || !(boolean)call(player,"isAlive/m_6084_") || (boolean)call(player,"isSpectator/m_5833_")) {
                 state = IDLE;
+                SOUNDS.reset();
                 FISHING.reset();
                 previousUseTicks = 0;
                 damage.reset();
@@ -139,8 +144,10 @@ public final class Client {
                 return;
             }
             if (device == null) device = new Device(CONFIG, MIXER);
-            boolean mining = (boolean)call(mode,"isDestroying/m_105296_");
-            Effects.Pair pair = triggers(mc, player, world,mining);
+            boolean destroying = (boolean)call(mode,"isDestroying/m_105296_");
+            boolean mining = destroying || miningStep != null;
+            float progress = Mining.progress(mc,player,world,destroying,miningStep,device.trigger(false));
+            Effects.Pair pair = triggers(mc,player,progress);
             device.master = volume(mc);
             float hp=(float)call(player,"getHealth/m_21223_");
             float max=(float)call(player,"getMaxHealth/m_21233_");
@@ -154,8 +161,10 @@ public final class Client {
             if (audio && PEARLS.tick()) MIXER.tone(92,115,Mixer.Route.TELEPORT);
             if (!audio) PEARLS.reset();
             if (audio && hit && CONFIG.damage>0) MIXER.tone(74,140,Mixer.Route.PULSE);
-            state = new State(coordinate(player,0,false), coordinate(player,1,false),
-                    coordinate(player,2,false), mining, audio);
+            LocalSounds.Point here=LocalSounds.Point.of(player);
+            if (audio) SOUNDS.update(player,world,here,hit,MIXER);
+            else SOUNDS.reset();
+            state = new State(here,mining,audio);
         } catch (IOException | ReflectiveOperationException | RuntimeException | LinkageError e) {
             disabled = true;
             retryAt=System.nanoTime()+10_000_000_000L;
@@ -170,21 +179,13 @@ public final class Client {
         return hp/Math.max(1,max);
     }
 
-    private static Effects.Pair triggers(Object mc, Object player, Object world,boolean mining) throws ReflectiveOperationException {
-        Object hit = field(mc,"hitResult/f_91077_");
-        float progress = 0;
-        if (mining && hit != null && ((Enum<?>)call(hit,"getType/m_6662_")).name().equals("BLOCK")) {
-            Object pos = call(hit,"getBlockPos/m_82425_");
-            Object block = call(world,"getBlockState/m_8055_",pos);
-            progress = (boolean)call(player,"isCreative/m_7500_") ? 1 :
-                (float)call(block,"getDestroyProgress/m_60625_",player,world,pos);
-            if (!(progress > 0)) progress = 1;
-        }
-        progress=Effects.miningProgress(progress,mining,device.trigger(false));
+    private static Effects.Pair triggers(Object mc, Object player, float progress) throws ReflectiveOperationException {
         Object main = call(player,"getMainHandItem/m_21205_");
         String hand = item(main);
         Object stack = Effects.activeStack(player);
+        if (stack!=null) SOUNDS.use();
         String use = stack==null ? "" : item(stack);
+        if (CONFIG.triggers && stack==null && Shield.ready(mc,player,main,hand)) use="shield";
         int ticks = stack==null ? 0 : (int)call(player,"getTicksUsingItem/m_21252_");
         if (state.enabled && CONFIG.haptics > 0 && ticks > previousUseTicks) {
             if (ticks == 20 && use.endsWith("bow") && !use.endsWith("crossbow")) MIXER.cue(132,45);
@@ -205,6 +206,7 @@ public final class Client {
         Trackpad.reset();
         BowInput.clear();
         state = IDLE;
+        SOUNDS.reset();
         PEARLS.reset();
         if (device != null) {
             try { device.close(); }

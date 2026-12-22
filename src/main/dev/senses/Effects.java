@@ -44,10 +44,6 @@ final class Effects {
         }
     }
 
-    static float miningProgress(float progress,boolean mining,float travel) {
-        return mining && travel>.05f ? progress : 0;
-    }
-
     static int mining(float progress) {
         if (!(progress > 0 && progress < 1)) return 0;
         float ticks = 1f / progress;
@@ -90,7 +86,7 @@ final class Effects {
         } else if (use.endsWith("trident")) {
             left = ticks >= 10 ? new Trigger(0x26, 3, 9, 2, 14) : resist(2 + ticks / 3);
         } else if (use.endsWith("shield")) {
-            left = resist(ticks > 0 ? 4 : 1);
+            left = resist(4);
         } else if (use.endsWith("spear")) {
             left = resist(2 + Math.min(4, ticks / 3));
         }

@@ -26,6 +26,41 @@ public final class Checks {
         public Object getOffhandItem() { throw new AssertionError("idle shield must be ignored"); }
     }
 
+    private static short[] stir(float speed) {
+        Mixer mixer=new Mixer();
+        short[] samples=new short[2048*4];
+        mixer.stir(speed*.05f,.05f);
+        mixer.render(samples,new Settings(),1);
+        return samples;
+    }
+
+    private static void stationTools() {
+        Stations.Knife knife=new Stations.Knife();
+        knife.move(.4);
+        assert !knife.strike(true) && knife.height(5)==5;
+        knife.grip(true);
+        knife.move(.15);
+        assert knife.height(5)<5 && knife.strike(true);
+        assert !knife.strike(true) : "Holding down must not auto-repeat";
+        knife.move(-.15);
+        knife.move(.15);
+        assert !knife.strike(false) && knife.strike(true);
+        knife.grip(false);
+        assert knife.height(5)==5 && !knife.strike(true);
+        short[] slow=stir(1), fast=stir(7);
+        assert Arrays.equals(fast,stir(40)) : "Respect ladle cap";
+        assert Arrays.equals(stir(0),new short[fast.length]);
+        long a=0,b=0,diff=0;
+        for (int i=0;i<fast.length;i+=4) {
+            assert fast[i]==0 && fast[i+1]==0 && fast[i+2]==fast[i+3];
+            a+=Math.abs(slow[i+2]);
+            b+=Math.abs(fast[i+2]);
+            if (i>0) diff+=Math.abs(fast[i+2]-fast[i-2]);
+        }
+        assert a>0 && b>3*a && diff<b/2 : "Stirring should give speed-dependent low-frequency noise";
+        System.out.println("Knife grip, rearming, brown noise level, cap and channel routing passed");
+    }
+
     public static void main(String[] args) throws Exception {
         UsePlayer usePlayer=new UsePlayer();
         assert Effects.activeStack(usePlayer)==null;
@@ -81,10 +116,10 @@ public final class Checks {
         assert !drag.sample(true,-.1,1);
         assert TouchPath.pixel(.5,1920)==960 && TouchPath.pixel(1,1080)==1079;
         assert TouchPath.pixel(.25,800)==200 && TouchPath.pixel(0,800)==0;
-        assert Effects.miningProgress(.025f,false,0)==0;
-        assert Effects.miningProgress(.025f,true,0)==0;
-        assert Effects.miningProgress(.025f,false,.45f)==0;
-        assert Effects.miningProgress(.025f,true,.45f)==.025f;
+        ShieldChecks.run();
+        stationTools();
+        MiningChecks.run();
+        LocalSoundChecks.run();
         assert route("minecraft:entity.generic.explode","BLOCKS",64,false)==Route.EXPLOSION;
         assert route("minecraft:entity.firework_rocket.blast_far","AMBIENT",289,false)==Route.EXPLOSION;
         assert route("minecraft:entity.lightning_bolt.thunder","WEATHER",4096,false)==Route.LIGHTNING;
@@ -144,9 +179,9 @@ public final class Checks {
         assert Stations.cue("Sound","minecraft:block.anvil.land").ms()>Stations.cue("Sound","minecraft:item.book.page_turn").ms();
         assert Stations.cue("Sound","minecraft:block.fire.ambient")==null;
         assert Stations.cue("Menu","")!=null;
-        assert Stations.cue("Custom","stir") != null;
-        assert Stations.cue("Custom","chop").hz() > Stations.cue("Custom","stir").hz();
-        assert Stations.cue("Custom","toss").ms() > Stations.cue("Custom","cut").ms();
+        assert Stations.cue("Custom","stir") == null;
+        assert Stations.cue("Custom","chop")==null;
+        assert Stations.cue("Custom","toss")!=null && Stations.cue("Custom","cut")==null;
         assert Stations.cue("SetControl","") != null && Stations.cue("Pour","") != null;
         assert Stations.cue("Pose","") == null && Stations.cue("Effect","") == null;
         assert Stations.motion(0.02,.02,1,.05,false)==0;

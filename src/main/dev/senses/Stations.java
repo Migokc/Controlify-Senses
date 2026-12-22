@@ -8,7 +8,7 @@ public final class Stations {
     private static Object minecraft;
     private static boolean screenOnGui, windowActive;
     private static Object controlify;
-    private static long previous, nextCue;
+    private static long nextCue;
     private static boolean inputWarned, actionWarned;
 
     private static Object heldScreen;
@@ -16,8 +16,10 @@ public final class Stations {
     static void observe(Object game,boolean active) {
         minecraft=game;
         windowActive=active;
-        if (!active || (heldScreen!=null && heldScreen!=screen(game))) heldScreen=null;
-        if (!active) previous=0;
+        Object current=active ? screen(game) : null;
+        if (current!=stationScreen) lastSlot=-1;
+        stationScreen=current;
+        if (heldScreen!=current) heldScreen=null;
     }
 
     static Object screen(Object game) {
@@ -104,42 +106,92 @@ public final class Stations {
 
     public record Point(double x,double y) {}
 
-    public static Point pointer(double x,double y,boolean modern) {
-        if (minecraft==null || Client.CONFIG.stationGyro<=0) return null;
+    public static final class Knife {
+        private boolean held,armed;
+        private float depth;
+        public boolean held() { return held; }
+        public void grip(boolean value) { held=armed=value; depth=0; }
+        public void move(double dy) {
+            if (!held || !Double.isFinite(dy)) return;
+            depth=(float)Math.max(-1,Math.min(1,depth+dy*5));
+            if (depth<.15f) armed=true;
+        }
+        public float height(float y) { return y-depth*2.4f; }
+        public boolean strike(boolean ready) {
+            if (!held || !armed || !ready || depth<.75f) return false;
+            armed=false;
+            return true;
+        }
+    }
+
+    public static Point gyro(Object station,float dt) {
+        if (minecraft==null || !windowActive || Client.CONFIG.stationGyro<=0 || dt<=0 || dt>.15 || !inStation()) return null;
         try {
-            if (!inStation() || !(boolean)call(minecraft,"isWindowActive/m_91302_")) {
-                previous=0;
-                return null;
+            if (!(boolean)call(station,"isFocused")) return null;
+            if (controlify==null) {
+                try { api(false); } catch (ClassNotFoundException missing) { api(true); }
             }
-            long now=System.nanoTime();
-            double dt=(now-previous)*1e-9;
-            previous=now;
-            if (dt<=0 || dt>.15) return null;
-            Object pad=((Optional<?>)call(api(modern),"getCurrentController")).orElse(null);
+            if (!(boolean)call(call(controlify,"currentInputMode"),"isController")) return null;
+            Object pad=((Optional<?>)call(controlify,"getCurrentController")).orElse(null);
             if (pad==null) return null;
             Object gyro=((Optional<?>)call(pad,"gyro")).orElse(null);
             if (gyro==null) return null;
             Object state=call(gyro,"getState");
             double pitch=(float)call(state,"x"), yaw=(float)call(state,"y");
-            double gain=Client.CONFIG.stationGyro;
-            double dx=motion(yaw,pitch,gain,dt,modern);
-            double dy=motion(pitch,yaw,gain,dt,modern);
-            if (dx==0 && dy==0) return null;
-            Object window=call(minecraft,"getWindow/m_91268_");
-            int w=(int)call(window,"getWidth/m_85441_"), h=(int)call(window,"getHeight/m_85442_");
-            return new Point(Math.max(0,Math.min(w,x+dx*h)),Math.max(0,Math.min(h,y+dy*h)));
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            inputProblem(e);
-            return null;
-        }
+            boolean modern=controlify.getClass().getName().startsWith("dev.isxander.controlify.impl.");
+            return new Point(motion(yaw,pitch,Client.CONFIG.stationGyro,dt,modern),
+                    motion(pitch,yaw,Client.CONFIG.stationGyro,dt,modern));
+        } catch (ReflectiveOperationException | RuntimeException e) { inputProblem(e); return null; }
+    }
+
+    public static void stir(Object station,float moved,float dt,boolean hand) {
+        if (hand && windowActive && inStation()) Client.MIXER.stir(moved,dt);
+    }
+
+    private static final java.util.Map<Object,Object> stationSounds=
+            java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static volatile Object stationScreen;
+    public static void markSound(Object station,Object sound) {
+        try {
+            if (stationScreen!=null && inStation() && (boolean)call(station,"isFocused"))
+                stationSounds.put(sound,stationScreen);
+        } catch (ReflectiveOperationException ignored) {}
+    }
+    static boolean knifeSound(Object sound,String id) {
+        if (!id.equals("farmersdelight:block.cutting_board.knife_cut")) return false;
+        Object from=stationSounds.remove(sound);
+        return from!=null && from==stationScreen;
+    }
+
+    private static int lastSlot=-1;
+    public static void inventoryHover(Object input) {
+        if (!windowActive || !inStation() || controlify==null) return;
+        try {
+            int slot=(int)call(input,"hoveredInventorySlot");
+            int old=lastSlot;
+            lastSlot=slot;
+            if (slot<0 || old==slot || !(boolean)call(call(controlify,"currentInputMode"),"isController")) return;
+            Object controller=((Optional<?>)call(controlify,"getCurrentController")).orElse(null);
+            if (controller==null) return;
+            if (controlify.getClass().getName().startsWith("dev.isxander.controlify.impl.")) {
+                Object ctx=call(screen(minecraft),"controlify$existingScreenContext");
+                if (ctx!=null) call(ctx,"playNavigationHaptic",controller);
+            } else {
+                Object hd=((Optional<?>)call(controller,"hdHaptics")).orElse(null);
+                if (hd!=null) {
+                    Object cue=Class.forName("dev.isxander.controlify.controller.haptic.HapticEffects").getField("NAVIGATE").get(null);
+                    hd.getClass().getMethod("playHaptic",cue.getClass()).invoke(hd,cue);
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) { inputProblem(e); }
     }
 
     record Cue(int hz,int ms) {}
     static Cue cue(String type,String action) {
         return switch(type) {
             case "Custom" -> switch(action) {
-                case "stir" -> new Cue(74,85);
-                case "chop","cut","carve" -> new Cue(176,54);
+                case "stir", "chop", "cut" -> null;
+                case "carve" -> new Cue(176,54);
                 case "toss","turn","throw" -> new Cue(95,132);
                 case "install" -> new Cue(157,62);
                 case "dye" -> new Cue(91,50);

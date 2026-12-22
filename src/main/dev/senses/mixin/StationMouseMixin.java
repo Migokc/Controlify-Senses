@@ -22,7 +22,6 @@ abstract class StationMouseMixin {
     private void senses$move(CallbackInfo ci) {
         if (!virtualMouseEnabled) return;
         Stations.Point next=Trackpad.move(targetX,targetY);
-        if (next==null) next=Stations.pointer(targetX,targetY,false);
         if (next!=null) {
             targetX=next.x();
             targetY=next.y();

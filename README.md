@@ -7,7 +7,7 @@
 Walk from wool onto gravel and feel the change in the grips. Mine stone with your fist, then switch to a pickaxe and feel R2 ease up. Controlify Senses uses the sounds Minecraft actually plays, so a resource pack can change how a block feels.
 
 > **Alpha · Windows x64 · USB and Bluetooth**<br>
-> Download **0.5.1-alpha** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.1-alpha/controlify-senses-0.5.1-alpha-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.1-alpha/controlify-senses-0.5.1-alpha-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
+> Download **0.5.3-alpha** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.3-alpha/controlify-senses-0.5.3-alpha-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.3-alpha/controlify-senses-0.5.3-alpha-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
 
 For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remove any separate Controlify 4.1 jar and use the bundled version. [Installation guide](GUIDE.md#install) · [All releases](https://github.com/Migokc/Controlify-Senses/releases)
 
@@ -18,7 +18,7 @@ For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remo
 | Feature | In Minecraft |
 | --- | --- |
 | HD haptics | Feel individual footsteps, mining hits, damage, swimming strokes, thrown items and ender pearl arrivals. Elytra wind builds with speed. Blasts and thunder fade with distance. |
-| Adaptive triggers | Mining resistance starts when you break a block and accounts for your tool. Shields and ranged weapons resist only while Minecraft is using the item. |
+| Adaptive triggers | Mining resistance starts when you break a block and accounts for your tool. Shields pre-load when blocking is available. Ranged weapons respond during use. |
 | Controller speaker | Hear player sounds such as taking damage, landing and equipping armor. Music stays on your usual audio device. |
 | Lightbar and player LEDs | Follow health while playing, switch to gray in inventory or pulsing amber at a furnace, and darken the lightbar on pause. Set the player LEDs separately. |
 | Touchpad | Point anywhere on the pad to reach the corresponding spot on the screen. Touch works even in menus where Controlify's virtual mouse is disabled. The fading cursor trail is optional. |
@@ -72,7 +72,7 @@ Hold L2 halfway to cap a shot at 50% power. Squeezing fully still takes the usua
 
 - [Presence Footsteps](https://modrinth.com/mod/presence-footsteps-forge) supplies extra footstep sounds for the grips.
 - [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) supplies room and filtering data for an approximation of the game's reverb.
-- [Diegesis](https://modrinth.com/mod/pyljrXOa) stations support the virtual cursor, optional gyro and grip feedback in Hands-On Delight, Vanilla, Furniture, Let's Do and [Fishing](https://www.curseforge.com/minecraft/mc-mods/hands-on-fishing). With Fishing, feel nibbles and fish runs through the grips and line tension while reeling. [Station setup and dependencies](GUIDE.md#hands-on-mods-and-diegesis)
+- [Diegesis](https://modrinth.com/mod/pyljrXOa) stations support the virtual cursor and grip feedback in Hands-On Delight, Vanilla, Furniture, Let's Do and [Fishing](https://www.curseforge.com/minecraft/mc-mods/hands-on-fishing). In Hands-On Delight, aim with the stick or touchpad and use optional gyro to stir with the ladle or chop with the knife. With Fishing, feel nibbles and fish runs through the grips and line tension while reeling. [Station setup and dependencies](GUIDE.md#hands-on-mods-and-diegesis)
 
 Install these mods separately on compatible versions.
 

@@ -13,13 +13,16 @@ final class HdAudio {
     private int head, size;
     private boolean focused = true, stopped;
 
-    HdAudio(Settings config, Runnable wake) {
+    private final boolean wireless;
+    HdAudio(Settings config,Runnable wake) { this(config,wake,true); }
+    HdAudio(Settings config, Runnable wake,boolean wireless) {
+        this.wireless=wireless;
         this.config = config;
         this.wake = wake;
     }
 
     synchronized boolean available() {
-        return !stopped && !"Off".equals(config.bluetooth);
+        return !stopped && (!wireless || !"Off".equals(config.bluetooth));
     }
 
     synchronized void focus(boolean active) {

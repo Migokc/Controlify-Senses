@@ -17,6 +17,7 @@ final class Mixer {
             return Route.EXPLOSION;
         if (distance2<=65536 && (id.endsWith(":entity.lightning_bolt.impact")
                 || id.endsWith(":entity.lightning_bolt.thunder"))) return Route.LIGHTNING;
+        if (category.equals("HOSTILE")) return Route.IGNORE;
         // A fast splash can start several blocks above the last sampled position.
         if (distance2 <= 16 && (id.contains(":entity.player.splash") ||
                 id.endsWith(":entity.generic.splash") && category.equals("PLAYERS"))) return Route.SPLASH;
@@ -27,17 +28,18 @@ final class Mixer {
         if (distance2 <= 9 && (id.endsWith(":entity.player.teleport") ||
                 id.endsWith(":entity.ender_pearl.teleport"))) return Route.TELEPORT;
         // Vanilla eggs and snowballs use NEUTRAL. Modded throwables often use PLAYERS.
-        if (distance2 <= 6.25 && !category.equals("HOSTILE") && !id.endsWith(":entity.witch.throw")
+        if (distance2 <= 6.25 && !id.endsWith(":entity.witch.throw")
                 && (id.endsWith(".throw") || id.endsWith(":entity.ender_eye.launch")
                     || id.endsWith(":entity.firework_rocket.launch") || id.endsWith(":item.firecharge.use")))
             return Route.THROW;
         if (distance2 <= 3.25) {
             if (id.contains(":entity.player.hurt") || id.contains(":entity.player.death")
-                    || id.endsWith(".small_fall") || id.endsWith(".big_fall")
+                    || id.endsWith(":entity.player.small_fall") || id.endsWith(":entity.player.big_fall")
+                    || category.equals("PLAYERS") && (id.endsWith(":entity.generic.small_fall") || id.endsWith(":entity.generic.big_fall"))
                     || id.endsWith(":entity.generic.hurt") && category.equals("PLAYERS")
                     || id.endsWith(":entity.thorns.hit") || id.endsWith(":item.shield.block"))
                 return Route.DAMAGE;
-            if (id.contains(":entity.player.") || id.contains(":item.armor.equip")
+            if (id.contains(":entity.player.") || category.equals("PLAYERS") && id.contains(":item.armor.equip")
                     || id.endsWith(":item.break") || id.endsWith(":item.shield.break")
                     || category.equals("PLAYERS") && (id.contains(":entity.generic.")
                         || id.contains(":entity.item.pickup") || id.endsWith(".drink") || id.endsWith(".eat")))
@@ -156,13 +158,22 @@ final class Mixer {
         };
         voices.add(new Voice(track, route, pan));
     }
+    private float stirLevel, brown, stirEnvelope;
+    private long stirUntil;
+    private int noise=1234567;
+    public synchronized void stir(float moved,float dt) {
+        if (!(dt>0) || !Float.isFinite(dt) || !Float.isFinite(moved)) return;
+        // Match PotBehavior's normalized swirl after the ladle has followed the input.
+        stirLevel=Math.max(0,Math.min(1,moved/dt/7f));
+        stirUntil=System.nanoTime()+120_000_000L;
+    }
     private float wind, speed;
     private double phase, flutter;
     synchronized void flight(double blocksPerTick) {
         speed=Double.isFinite(blocksPerTick) && blocksPerTick>0 ?
                 (float)Math.min(1,.12+blocksPerTick*.34) : 0;
     }
-    synchronized void clear() { voices.clear(); speed=wind=0; }
+    synchronized void clear() { voices.clear(); speed=wind=stirLevel=stirEnvelope=brown=0; }
 
     // The vanilla bow is silent at full draw. Supply a short tactile cue at the transition.
     void cue(int hz, int milliseconds) {
@@ -184,6 +195,17 @@ final class Mixer {
         if (output.length!=sum.length) sum=new float[output.length];
         Arrays.fill(sum, 0);
         // Continuous phase and a short envelope keep the air rush smooth across game ticks.
+        float stirTarget=System.nanoTime()<stirUntil ? stirLevel : 0;
+        if (stirTarget>0 || stirEnvelope>.0001f) {
+            for (int i=0;i<sum.length;i+=4) {
+                noise ^= noise<<13; noise ^= noise>>>17; noise ^= noise<<5;
+                // Leaky integration gives brown noise without accumulating a DC offset.
+                brown=.993f*brown+.09f*(noise/(float)Integer.MAX_VALUE);
+                stirEnvelope+=(stirTarget-stirEnvelope)*.002f;
+                float grip=brown*stirEnvelope*config.stations*config.haptics;
+                sum[i+2]+=grip; sum[i+3]+=grip;
+            }
+        }
         if (speed>0 || wind>.0001f) {
             for (int i=0;i<sum.length;i+=4) {
                 wind+=(speed-wind)*.00055f;
@@ -192,8 +214,8 @@ final class Mixer {
                 float pan=(float)Math.sin(flutter*2*Math.PI);
                 float air=wind*config.flight*config.haptics*(float)(.31*Math.sin(phase*2*Math.PI)
                         +.14*Math.sin((phase*2+flutter)*2*Math.PI));
-                sum[i+2]=air*(1+.32f*pan);
-                sum[i+3]=air*(1-.32f*pan);
+                sum[i+2]+=air*(1+.32f*pan);
+                sum[i+3]+=air*(1-.32f*pan);
             }
         }
         for (Iterator<Voice> it = voices.iterator(); it.hasNext();) {

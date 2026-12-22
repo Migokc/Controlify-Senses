@@ -70,25 +70,28 @@ public final class Audio {
     public static void play(Object channel, Object sound) {
         Source s = channels.get(channel);
         Client.State player = Client.state;
-        if (s == null || sound == null || s.route != null || !player.enabled()) return;
+        if (s == null || sound == null || s.route != null) return;
         try {
             String id = call(sound,"getIdentifier/getLocation/m_7904_").toString();
+            if (!player.enabled()) {
+                s.route=Stations.knifeSound(sound,id) ? Mixer.Route.STATION : Mixer.Route.IGNORE;
+                if (s.route==Mixer.Route.STATION) Client.MIXER.start(s.track,s.route);
+                return;
+            }
             String category = ((Enum<?>)call(sound,"getSource/m_8070_")).name();
+            Object owner = sound instanceof LocalSounds.Bound bound ? bound.senses$soundOwner() : null;
+            LocalSounds.Point source = null;
             double d2 = 0;
             if (!(boolean)call(sound,"isRelative/m_7796_")) {
-                double x = coordinate(sound,0,true) - player.x();
-                double y = coordinate(sound,1,true) - player.y();
-                double z = coordinate(sound,2,true) - player.z();
-                d2 = x*x + y*y + z*z;
+                source=new LocalSounds.Point(coordinate(sound,0,true),coordinate(sound,1,true),coordinate(sound,2,true));
+                d2=source.distance2(player.position());
             }
             s.route = Mixer.route(id,category,d2,player.mining());
-            if (s.route==Mixer.Route.THROW && id.endsWith(":entity.ender_pearl.throw") && d2<=3.25)
-                Client.PEARLS.thrown();
-            if (id.endsWith(".teleport") && !category.equals("MUSIC") && !category.equals("RECORDS")) {
-                if (Client.PEARLS.sound(id,d2)) s.route=Mixer.Route.TELEPORT;
-                else if (s.route==Mixer.Route.TELEPORT) s.route=Mixer.Route.IGNORE;
-            }
+            if (!category.equals("MUSIC") && !category.equals("RECORDS"))
+                s.route=Client.SOUNDS.route(s.route,id,owner,source,d2,Client.PEARLS);
             if (s.route == Mixer.Route.IGNORE) return;
+            if (s.route==Mixer.Route.THROW && id.endsWith(":entity.ender_pearl.throw")) Client.PEARLS.thrown();
+            if (s.route==Mixer.Route.DAMAGE && Client.SOUNDS.deferDamage(id,owner,s.track)) return;
             if (Client.CONFIG.debug) Device.log(s.route + " " + id + " " + s.track.room);
             if (s.route==Mixer.Route.EXPLOSION || s.route==Mixer.Route.LIGHTNING) {
                 double radius=s.route==Mixer.Route.EXPLOSION?64:256;

@@ -6,6 +6,7 @@ import java.lang.reflect.Proxy;
 final class UsbChecks {
     int endpoint,opens,closes,queued;
     boolean resume=true,write=true;
+    short[] last;
 
     static void run() { new UsbChecks().check(); }
 
@@ -18,7 +19,10 @@ final class UsbChecks {
                 }
                 case "SDL_ResumeAudioStreamDevice" -> (byte)(resume?1:0);
                 case "SDL_GetAudioStreamQueued" -> queued;
-                case "SDL_PutAudioStreamData" -> (byte)(write?1:0);
+                case "SDL_PutAudioStreamData" -> {
+                    last=(short[])args[1];
+                    yield (byte)(write?1:0);
+                }
                 case "SDL_DestroyAudioStream" -> { closes++; yield null; }
                 default -> throw new AssertionError(method);
             });
@@ -31,6 +35,15 @@ final class UsbChecks {
         assert opens==0;
         usb.step(2500,settings,0);
         assert usb.ready && opens==1;
+        settings.bluetooth="Off";
+        HdAudio hd=usb.attachHd(settings);
+        hd.write(new float[]{.6f,-.6f},1);
+        usb.step(2505,settings,0);
+        assert last[0]==0 && last[1]==0 && last[2]>0 && last[3]<0 : "Menu HD must reach USB grips";
+        usb.focus(false,2510);
+        hd.write(new float[]{.6f,-.6f},1);
+        assert hd.queued()==0;
+        usb.focus(true,2515);
         queued=1_000_000;
         usb.step(2550,settings,0);
         assert usb.ready;

@@ -187,15 +187,16 @@ final class Device implements AutoCloseable {
 
     // Register while Controlify is constructing its controller, even at the title screen.
     // Never start gameplay effects, speaker routing or lights for a menu interaction.
-    HdAudio openHd() {
+    HdAudio openHd(boolean allowUsb) {
         if (pad!=null && sdl.SDL_GamepadConnected(pad)==0) disconnect();
         if (pad==null) connect();
-        if (bluetoothPath==null || !wirelessReady()) return null;
+        if (bluetoothPath==null) return allowUsb && usb!=null ? usb.attachHd(config) : null;
+        if (!wirelessReady()) return null;
         return wireless.attachHd(config);
     }
 
     boolean hdReady() {
-        return wireless!=null && wireless.hdReady();
+        return (wireless!=null && wireless.hdReady()) || (usb!=null && usb.hd!=null);
     }
 
     void hdFocus(boolean focused) {
@@ -349,6 +350,7 @@ final class Device implements AutoCloseable {
             if (interrupted) Thread.currentThread().interrupt();
             writer = null;
         }
+        if (usb!=null && usb.hd!=null) usb.hd.stop();
         usb=null;
         if (wireless!=null) wireless.close();
         wireless=null;

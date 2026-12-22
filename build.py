@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
 CACHE = Path('.work')
 OUT = Path('dist')
-VERSION = '0.5.1-alpha'
+VERSION = '0.5.3-alpha'
 PROJECT_NOTICES = ('META-INF/NOTICE.md', 'META-INF/LGPL-3.0.txt', 'META-INF/GPL-3.0.txt')
 INPUTS = {
     'opus.zip': ('https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl-opus/3.4.3/lwjgl-opus-3.4.3-natives-windows.jar', 'fc0e9d025c768912326799f0c3735cfd17ee0626507dbbb0e72bb6131e2baecc'),
@@ -46,7 +46,9 @@ def compile_java(folder, sources, cp):
     component = Path(folder) / 'Component.java'
     component.write_text('package net.minecraft.network.chat; public interface Component {}')
     stubs = [component]
-    for package, name, kind in [('net.minecraft.world.item','ItemStack','class'),
+    for package, name, kind in [('com.pockyl.diegesis.api.client','StationView','interface'),
+                                ('net.minecraft.client.resources.sounds','SoundInstance','interface'),
+                                ('net.minecraft.world.item','ItemStack','class'),
                                 ('net.minecraft.world.entity','LivingEntity','class'),
                                 ('net.minecraft.world.level','Level','class'),
                                 ('net.neoforged.bus.api','IEventBus','interface')]:

@@ -21,7 +21,6 @@ abstract class ModernStationMouseMixin {
     private void senses$move(CallbackInfo ci) {
         if (!enabled) return;
         Stations.Point next=Trackpad.move(targetX,targetY);
-        if (next==null) next=Stations.pointer(targetX,targetY,true);
         if (next!=null) {
             targetX=next.x();
             targetY=next.y();

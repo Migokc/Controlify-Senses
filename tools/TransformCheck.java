@@ -89,7 +89,8 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
         var targets = new LinkedHashMap<String,Integer>();
         targets.put("net.minecraft.client.Minecraft",3);
         targets.put("net.minecraft.world.item.BowItem",1);
-        targets.put("net.minecraft.client.multiplayer.MultiPlayerGameMode",1);
+        targets.put("net.minecraft.client.multiplayer.MultiPlayerGameMode",6);
+        targets.put("net.minecraft.client.resources.sounds.EntityBoundSoundInstance",1);
         targets.put("net.minecraft.world.entity.LivingEntity",1);
         targets.put("net.minecraft.client.KeyMapping",1);
         if (service.getResourceAsStream("net/minecraft/client/multiplayer/ClientPacketListener.class")!=null)
@@ -102,10 +103,14 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
         if (service.getResourceAsStream("com/pockyl/diegesis/impl/client/ClientStation.class")!=null) {
             targets.put("com.pockyl.diegesis.impl.client.ClientStation",3);
             targets.put("com.pockyl.diegesis.impl.client.menu.MenuSession",1);
-            targets.put("com.pockyl.diegesis.impl.client.focus.FocusInput",2);
+            targets.put("com.pockyl.diegesis.impl.client.focus.FocusInput",3);
         }
         if (service.getResourceAsStream("com/pockyl/handson_fishing/client/tackle/WaterCues.class")!=null)
             targets.put("com.pockyl.handson_fishing.client.tackle.WaterCues",1);
+        if (service.getResourceAsStream("com/pockyl/handson_delight/client/BoardBehavior.class")!=null) {
+            targets.put("com.pockyl.handson_delight.client.BoardBehavior",4);
+            targets.put("com.pockyl.handson_delight.client.PotBehavior",4);
+        }
         String base="dev.isxander.controlify.";
         for (String prefix: List.of("", "impl.")) {
             String factory=base+prefix+"gui.screen.ControllerConfigScreenFactory";
@@ -130,6 +135,8 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
                 if (insn instanceof MethodInsnNode call && call.name.contains("senses$")) calls++;
             if (calls < entry.getValue()) throw new AssertionError(name+" injections: "+calls);
             if (name.endsWith(".VirtualMouseHandler")) verifyMouse(node);
+            if (name.endsWith(".ClientStation") && node.methods.stream().noneMatch(m -> m.name.contains("senses$clip")))
+                throw new AssertionError("Station sound capture missing");
             if (name.endsWith(".ClientStation"))
                 for (String hook : List.of("held","performed","stationSound"))
                     if (node.methods.stream().noneMatch(m -> m.name.contains("senses$"+hook)))
