@@ -1,46 +1,52 @@
 package dev.senses.mixin;
 
 import dev.senses.Stations;
+import dev.senses.BoardMotion;
+import com.pockyl.handson_delight.client.ToolStroke;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import com.pockyl.diegesis.api.client.StationView;
+import net.minecraft.world.item.Item;
 
 @Pseudo
 @Mixin(targets="com.pockyl.handson_delight.client.BoardBehavior",remap=false)
 abstract class BoardMixin {
     @Shadow private float chopAge;
+    @Shadow private float strokeAge;
+    @Shadow private Item knife;
+    @Shadow private Item shownTool;
+    @Shadow private ToolStroke stroke;
     @Shadow private void chop(StationView view) { throw new AssertionError(); }
-    @Shadow private java.util.Optional<?> tool(StationView view) { throw new AssertionError(); }
-    @Unique private final Stations.Knife senses$knife=new Stations.Knife();
-    @Unique private boolean senses$strike;
+    @Unique private final BoardMotion senses$motion=new BoardMotion();
+    @Unique private Item senses$visible;
 
-    // Only the native CUT branch reaches this point. Let other tools and tracked hands pass through.
-    @Inject(method="chop",at=@At(value="INVOKE",target="Ljava/util/Optional;isEmpty()Z"),cancellable=true,require=0)
-    private void senses$grip(StationView view,CallbackInfo ci) {
-        if (senses$strike || Stations.gyro(view,.05f)==null) return;
-        senses$knife.grip(!senses$knife.held());
-        ci.cancel();
-    }
     @Inject(method="onClose",at=@At("HEAD"),require=0)
-    private void senses$drop(CallbackInfo ci) { senses$knife.grip(false); }
+    private void senses$drop(CallbackInfo ci) { senses$visible=null; senses$motion.reset(); }
 
+    // moveKnife delegates other strokes to moveTool. Both return before positioning
+    // a hidden tool, and the tracked-hand path bypasses both positioning calls.
     @Inject(method="moveKnife",at=@At("HEAD"),require=0)
-    private void senses$motion(StationView view,float dt,CallbackInfo ci) {
-        if (!senses$knife.held() || !(dt>0) || dt>.15f) return;
-        Stations.Point motion=tool(view).isPresent() ? Stations.gyro(view,dt) : null;
-        if (motion==null) senses$knife.grip(false);
-        else senses$knife.move(motion.y());
-    }
+    private void senses$begin(CallbackInfo ci) { senses$visible=null; }
+
     @ModifyArg(method="moveKnife",at=@At(value="INVOKE",target="Lcom/pockyl/diegesis/api/client/NodeView;moveTo(FFFF)V"),index=1,require=0)
-    private float senses$height(float height) {
-        return Float.isNaN(chopAge) ? senses$knife.height(height) : height;
+    private float senses$knifeHeight(float height) {
+        senses$visible=knife;
+        return Float.isNaN(chopAge) ? senses$motion.height(knife,height) : height;
     }
+
+    // Offset the tool pivot once. Keep the item's local pose and recipe animation intact.
+    @ModifyArg(method="moveTool",at=@At(value="INVOKE",target="Lcom/pockyl/diegesis/api/client/NodeView;moveTo(FFFF)V",ordinal=0),index=1,require=0)
+    private float senses$toolHeight(float height) {
+        senses$visible=shownTool;
+        return Float.isNaN(strokeAge) ? senses$motion.height(shownTool,height) : height;
+    }
+
     @Inject(method="moveKnife",at=@At("RETURN"),require=0)
     private void senses$cut(StationView view,float dt,CallbackInfo ci) {
-        if (senses$knife.strike(Float.isNaN(chopAge))) {
-            senses$strike=true;
-            try { chop(view); } finally { senses$strike=false; }
-        }
+        if (senses$visible!=null && dt==0) return;
+        Stations.Motion delta=senses$visible==null ? null : Stations.gyro(view,dt,false);
+        if (senses$motion.update(senses$visible,stroke.name(),delta,Float.isNaN(chopAge) && Float.isNaN(strokeAge)))
+            chop(view);
     }
 }

@@ -106,25 +106,20 @@ public final class Stations {
 
     public record Point(double x,double y) {}
 
-    public static final class Knife {
-        private boolean held,armed;
-        private float depth;
-        public boolean held() { return held; }
-        public void grip(boolean value) { held=armed=value; depth=0; }
-        public void move(double dy) {
-            if (!held || !Double.isFinite(dy)) return;
-            depth=(float)Math.max(-1,Math.min(1,depth+dy*5));
-            if (depth<.15f) armed=true;
-        }
-        public float height(float y) { return y-depth*2.4f; }
-        public boolean strike(boolean ready) {
-            if (!held || !armed || !ready || depth<.75f) return false;
-            armed=false;
-            return true;
-        }
+    public record Motion(double down,double turn,double roll,double downSpeed,double seconds) {}
+
+    static Motion axes(Object state,double sensitivity,double dt,boolean integrated,boolean ladle)
+            throws ReflectiveOperationException {
+        double pitch=(float)call(state,"x");
+        double roll=(float)call(state,"z");
+        double yaw=ladle ? 0 : (float)call(state,"y");
+        return new Motion(motion(pitch,ladle?roll:0,sensitivity,dt,integrated),
+                motion(yaw,0,sensitivity,dt,integrated),
+                motion(roll,ladle?pitch:0,sensitivity,dt,integrated),
+                -pitch/(integrated?dt:1),dt);
     }
 
-    public static Point gyro(Object station,float dt) {
+    public static Motion gyro(Object station,float dt,boolean ladle) {
         if (minecraft==null || !windowActive || Client.CONFIG.stationGyro<=0 || dt<=0 || dt>.15 || !inStation()) return null;
         try {
             if (!(boolean)call(station,"isFocused")) return null;
@@ -137,10 +132,8 @@ public final class Stations {
             Object gyro=((Optional<?>)call(pad,"gyro")).orElse(null);
             if (gyro==null) return null;
             Object state=call(gyro,"getState");
-            double pitch=(float)call(state,"x"), yaw=(float)call(state,"y");
             boolean modern=controlify.getClass().getName().startsWith("dev.isxander.controlify.impl.");
-            return new Point(motion(yaw,pitch,Client.CONFIG.stationGyro,dt,modern),
-                    motion(pitch,yaw,Client.CONFIG.stationGyro,dt,modern));
+            return axes(state,Client.CONFIG.stationGyro,dt,modern,ladle);
         } catch (ReflectiveOperationException | RuntimeException e) { inputProblem(e); return null; }
     }
 

@@ -115,7 +115,7 @@ public final class Advanced {
             .option(option("Adaptive triggers","Apply weapon and mining resistance.",s->s.triggers,(s,v)->s.triggers=v,TickBoxControllerBuilder::create))
             .option(slider("Mining force","Scales the pull for the current tool and target. Very fast breaks stay free.",s->s.mining,(s,v)->s.mining=v))
             .option(option("Station cursor","Enable Controlify's virtual mouse automatically at Diegesis stations.",s->s.stationCursor,(s,v)->s.stationCursor=v,TickBoxControllerBuilder::create))
-            .option(slider("Station gyro","Rotate the held ladle to stir. Click to grip the knife and tilt down to chop, then lift to rearm. Try 35%. Zero uses normal station input.",s->s.stationGyro,(s,v)->s.stationGyro=v))
+            .option(slider("Station gyro","Roll and pitch to stir. Board tools activate when visible. Tilt down to cut, lift then swing down to chop, or twist back and forth to snip. Try 35%. Zero disables gyro.",s->s.stationGyro,(s,v)->s.stationGyro=v))
             .option(option("Swap L2 and R2","Match reversed attack and use bindings.",s->s.swap,(s,v)->s.swap=v,TickBoxControllerBuilder::create))
             .option(option("Avoid duplicate rumble","Suppress matching Controlify gameplay vibration while Senses is active. Keep menu and inventory feedback.",
                 s->s.suppress,(s,v)->s.suppress=v,TickBoxControllerBuilder::create))

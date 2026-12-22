@@ -135,6 +135,20 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
                 if (insn instanceof MethodInsnNode call && call.name.contains("senses$")) calls++;
             if (calls < entry.getValue()) throw new AssertionError(name+" injections: "+calls);
             if (name.endsWith(".VirtualMouseHandler")) verifyMouse(node);
+            if (name.endsWith(".BoardBehavior")) {
+                for (String hook : List.of("begin","knifeHeight","toolHeight","cut","drop")) {
+                    String target=switch(hook) {
+                        case "toolHeight" -> "moveTool";
+                        case "drop" -> "onClose";
+                        default -> "moveKnife";
+                    };
+                    long count=node.methods.stream().filter(m -> m.name.equals(target))
+                        .flatMap(m -> Arrays.stream(m.instructions.toArray()))
+                        .filter(i -> i instanceof MethodInsnNode c && c.name.contains("senses$"+hook)).count();
+                    if (count==0 || (!hook.equals("cut") && count!=1))
+                        throw new AssertionError("Board hook "+target+" / "+hook+" count "+count);
+                }
+            }
             if (name.endsWith(".ClientStation") && node.methods.stream().noneMatch(m -> m.name.contains("senses$clip")))
                 throw new AssertionError("Station sound capture missing");
             if (name.endsWith(".ClientStation"))

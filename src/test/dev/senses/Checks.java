@@ -34,19 +34,59 @@ public final class Checks {
         return samples;
     }
 
-    private static void stationTools() {
-        Stations.Knife knife=new Stations.Knife();
-        knife.move(.4);
-        assert !knife.strike(true) && knife.height(5)==5;
-        knife.grip(true);
-        knife.move(.15);
-        assert knife.height(5)<5 && knife.strike(true);
-        assert !knife.strike(true) : "Holding down must not auto-repeat";
-        knife.move(-.15);
-        knife.move(.15);
-        assert !knife.strike(false) && knife.strike(true);
-        knife.grip(false);
-        assert knife.height(5)==5 && !knife.strike(true);
+    public record Gyro(float x,float y,float z) {}
+
+    private static void stationTools() throws ReflectiveOperationException {
+        var still=new Stations.Motion(0,0,0,0,.05);
+        for (boolean integrated : List.of(false,true)) {
+            float unit=integrated?.05f:1;
+            var yaw=Stations.axes(new Gyro(0,unit,0),1,.05,integrated,true);
+            var roll=Stations.axes(new Gyro(0,0,unit),1,.05,integrated,true);
+            var pitch=Stations.axes(new Gyro(unit,0,0),1,.05,integrated,true);
+            assert yaw.turn()==0 && yaw.roll()==0 && yaw.down()==0;
+            assert roll.roll()<0 && roll.down()==0 && pitch.roll()==0 && pitch.down()<0;
+            var board=Stations.axes(new Gyro(-2*unit,unit,unit),1,.05,integrated,false);
+            assert board.down()>0 && board.turn()<0 && board.roll()<0 && board.downSpeed()>1.5;
+        }
+        var tool=new BoardMotion();
+        var down=new Stations.Motion(.15,0,0,1,.05);
+        var up=new Stations.Motion(-.15,0,0,-1,.05);
+        var left=new Stations.Motion(0,-.15,0,0,.05);
+        var right=new Stations.Motion(0,.15,0,0,.05);
+        var twist=new Stations.Motion(0,0,-.15,0,.05);
+        var untwist=new Stations.Motion(0,0,.15,0,.05);
+        Object item=new Object();
+        assert !tool.update(null,"CUT",down,true);
+        assert tool.update(item,"CUT",down,true) && tool.height(item,5)<5;
+        assert !tool.update(item,"CUT",still,true) && !tool.update(item,"CUT",down,true);
+        assert !tool.update(item,"CUT",up,true) && !tool.update(item,"CUT",down,false);
+        assert !tool.update(item,"CUT",still,true) : "No queued stroke";
+        assert !tool.update(item,"SMASH",down,true);
+        assert tool.update(item,"SMASH",new Stations.Motion(.12,0,0,2,.05),true);
+        assert tool.update(item,"PRY",up,true);
+        assert tool.update(item,"STRIP",right,true);
+        assert !tool.update(item,"STRIP",left,true);
+        assert tool.update(item,"STRIP",left,true);
+        for (var test : Map.of("CHOP",List.of(up,down),"DIG",List.of(down,up),
+                "SNIP",List.of(twist,untwist),"GRATE",List.of(right,left),"SPLIT",List.of(twist,down)).entrySet()) {
+            String action=test.getKey();
+            var first=test.getValue().get(0);
+            var second=test.getValue().get(1);
+            assert !tool.update(item,action,first,true);
+            assert !tool.update(item,action,still,true);
+            assert tool.update(item,action,second,true) : action;
+            assert !tool.update(item,action,still,true);
+        }
+        assert !tool.update(item,"CHOP",up,true);
+        assert !tool.update(new Object(),"CHOP",down,true) : "Changing tools drops partial gestures";
+        assert !tool.update(item,"CHOP",up,true);
+        assert !tool.update(null,"CHOP",down,true) && tool.height(item,5)==5;
+        assert !tool.update(item,"CHOP",down,true);
+        assert !tool.update(item,"CHOP",up,true);
+        for(int i=0;i<26;i++) assert !tool.update(item,"CHOP",still,true);
+        assert !tool.update(item,"CHOP",down,true) : "Old wind-up expired";
+        assert !tool.update(item,"CUT",up,true) && tool.height(item,5)>5;
+        assert !tool.update(item,"CUT",null,true) && tool.height(item,5)==5;
         short[] slow=stir(1), fast=stir(7);
         assert Arrays.equals(fast,stir(40)) : "Respect ladle cap";
         assert Arrays.equals(stir(0),new short[fast.length]);
@@ -58,7 +98,7 @@ public final class Checks {
             if (i>0) diff+=Math.abs(fast[i+2]-fast[i-2]);
         }
         assert a>0 && b>3*a && diff<b/2 : "Stirring should give speed-dependent low-frequency noise";
-        System.out.println("Knife grip, rearming, brown noise level, cap and channel routing passed");
+        System.out.println("Automatic board tools, rearming, ladle roll/pitch, brown noise cap and routing passed");
     }
 
     public static void main(String[] args) throws Exception {

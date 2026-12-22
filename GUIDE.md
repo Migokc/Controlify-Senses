@@ -93,11 +93,28 @@ Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mo
 | [Hands-On Let's Do](https://modrinth.com/mod/handson-letsdo) | A supported Let's Do mod and its dependencies, for example Farm & Charm and Architectury | Turning a crank, pressing, drawing liquid and pouring |
 
 1. Open **Advanced → Senses** and leave **Station cursor** on. The Controlify virtual mouse can be used with the stick alone. To add motion, try **Station gyro** at **35%** and save. It defaults to zero and requires a controller with gyro available to Controlify.
-2. Open a Diegesis station in its focused view. Use Controlify's virtual mouse click binding to grab or use a tool. Pick up the ladle and rotate the controller in a circle to stir. At a cutting board, aim at a mark with the stick or touchpad and click to grip the knife. Tilt down to cut, lift to prepare the next stroke, and click again to disengage.
-3. Adjust **Station feedback** to feel stirring, cuts, skillet tosses, pouring and controls. The pot uses brown noise that grows with the ladle's actual speed up to the station's swirl limit. The knife uses the cutting sound played by Farmer's Delight, so muting that sound also mutes the cutting feedback.
-4. Enable Controlify's **HD Haptics** for inventory navigation. Moving across slots in the Diegesis inventory drawer requests Controlify's own navigation cue. Moving within a single slot should stay quiet.
+2. Focus the cooking pot and grab the ladle with Controlify's virtual mouse click. Roll the controller side to side and tilt its nose up and down to trace a circle. Turning left or right (yaw) has no effect on stirring.
+3. At the cutting board, aim with the stick or touchpad. Gyro activates as soon as the tool appears. Keep aiming at the mark and use the motion below. You can still click normally.
+4. Adjust **Station feedback** to feel stirring, cuts, skillet tosses, pouring and controls. The pot uses brown noise that grows with the ladle's actual speed up to the station's swirl limit. The knife uses the cutting sound played by Farmer's Delight, so muting that sound also mutes the cutting feedback.
+5. Enable Controlify's **HD Haptics** for inventory navigation. Moving across slots in the Diegesis inventory drawer requests Controlify's own navigation cue. Moving within a single slot should stay quiet.
 
-Station gyro only affects the held ladle and knife. Stick and touchpad aiming remain available. At zero sensitivity, the station keeps its usual mouse controls. Other mods using Diegesis' shared screen inherit the cursor. Custom gestures need a recognized action for feedback.
+#### Hands-On Delight board gestures
+
+The recipe determines the action, so the same tool can use different motions. For a two-part gesture, start the second motion promptly and finish it within 1.2 seconds of the first. Hiding the tool or leaving the station clears the gesture.
+
+| Action | Motion |
+| --- | --- |
+| Cut | Tilt the nose down. Lift it to prepare the next cut. |
+| Chop | Lift the nose first, then swing down. |
+| Strip | Sweep the nose left or right, then return to center. |
+| Smash | Flick the nose down quickly, then lift to reset. |
+| Dig | Tip down, then scoop up. |
+| Pry | Tilt the nose up, then lower to reset. |
+| Snip | Roll slightly to either side like turning a steering wheel, then roll back. |
+| Split | Roll to either side, then swing the nose down. |
+| Grate | Sweep the nose left or right and back in one motion. |
+
+Split and grate require a Hands-On Delight version with those actions. At zero sensitivity the station keeps its usual mouse controls. Other mods using Diegesis' shared screen inherit the cursor.
 
 ### Hands-On Fishing
 
