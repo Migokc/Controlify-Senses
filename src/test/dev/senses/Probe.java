@@ -1,6 +1,6 @@
 package dev.senses;
 
-/** Silent discovery by default. The two explicitly requested previews require a Bluetooth pad. */
+/** Silent discovery by default. Explicit previews use a Bluetooth pad. */
 public final class Probe {
     public static void main(String[] args) throws Exception {
         Settings options = new Settings();
@@ -10,7 +10,22 @@ public final class Probe {
         try (Device device = new Device(options, mixer)) {
             Device.log("One Sony DualSense detected: " + (device.findPad() != 0));
             Device.log("One matching four-channel endpoint detected: " + (device.findAudio() != 0));
-            if (args.length==1 && args[0].equals("grip-test")) {
+            if (args.length==1 && args[0].equals("landing-test")) {
+                options.bluetooth="Haptics only";
+                if (!device.tick(Effects.FREE,true) || !device.bluetoothConnected())
+                    throw new IllegalStateException("No Bluetooth DualSense grip audio");
+                Device.log("Ready for three 75 Hz landing pulses, speaker off");
+                for (int tick=0;tick<200;tick++) {
+                    if (!device.tick(Effects.FREE,true) || !device.bluetoothConnected())
+                        throw new IllegalStateException("Bluetooth grip audio disconnected");
+                    if (tick==100 || tick==135 || tick==170) {
+                        mixer.skilletLanding();
+                        Device.log("Landing pulse "+(1+(tick-100)/35));
+                    }
+                    Thread.sleep(50);
+                }
+                Device.log("Landing preview finished");
+            } else if (args.length==1 && args[0].equals("grip-test")) {
                 options.bluetooth="Haptics only";
                 for (int tick=0;tick<40;tick++) {
                     if (!device.tick(Effects.FREE,true) || !device.bluetoothConnected())

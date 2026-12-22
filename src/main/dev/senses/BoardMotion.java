@@ -39,7 +39,12 @@ public final class BoardMotion {
         // Consume strokes during an animation so they never fire later when the tool is idle.
         boolean trigger=switch(stroke) {
             case "CUT" -> press(down,.15,false);
-            case "SMASH" -> press(down>0 && delta.downSpeed()<1.5 ? 0 : down,.10,false);
+            case "SMASH" -> {
+                // Allow slow positioning, but reserve the impact for a deliberate strike.
+                if (down>0 && delta.downSpeed()<1.5 && !returning)
+                    down=Math.max(0,Math.min(down,.085-travel));
+                yield press(down,.10,false);
+            }
             case "PRY" -> press(-down,.14,false);
             case "STRIP" -> press(delta.turn(),.15,true);
             case "CHOP" -> sequence(-down,down,.10,.14,false);

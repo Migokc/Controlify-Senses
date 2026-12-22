@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
 CACHE = Path('.work')
 OUT = Path('dist')
-VERSION = '0.5.5-alpha'
+VERSION = '0.5.6-beta'
 PROJECT_NOTICES = ('META-INF/NOTICE.md', 'META-INF/LGPL-3.0.txt', 'META-INF/GPL-3.0.txt')
 INPUTS = {
     'opus.zip': ('https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl-opus/3.4.3/lwjgl-opus-3.4.3-natives-windows.jar', 'fc0e9d025c768912326799f0c3735cfd17ee0626507dbbb0e72bb6131e2baecc'),
@@ -134,7 +134,7 @@ def main(command):
         for loader in ('forge', 'neoforge'):
             build(loader, cp)
         package(OUT, VERSION)
-    elif command in ('test', 'probe', 'bluetooth-test', 'grip-test'):
+    elif command in ('test', 'probe', 'bluetooth-test', 'grip-test', 'landing-test'):
         with tempfile.TemporaryDirectory(dir='build') as tmp:
             compile_java(tmp, [*Path('src/main').rglob('*.java'), *Path('src/test').rglob('*.java')], cp)
             with ZipFile(CACHE/'opus.zip') as opus:
@@ -143,7 +143,7 @@ def main(command):
             subprocess.run(['java', '-ea', '-cp', tmp + os.pathsep + cp + os.pathsep +
                             str(adapter_jar(OUT, 'forge', VERSION)), 'dev.senses.' + main_class, command], check=True)
     else:
-        raise SystemExit('Usage: python build.py build|test|probe|bluetooth-test|grip-test')
+        raise SystemExit('Usage: python build.py build|test|probe|bluetooth-test|grip-test|landing-test')
 
 
 if __name__ == '__main__':

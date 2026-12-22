@@ -98,11 +98,21 @@ Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mo
 | [Hands-On Furniture](https://modrinth.com/mod/handson-furniture) | [MrCrayfish's Furniture Mod Refurbished](https://www.curseforge.com/minecraft/mc-mods/refurbished-furniture) and Framework | Doors, storage and controls |
 | [Hands-On Let's Do](https://modrinth.com/mod/handson-letsdo) | A supported Let's Do mod and its dependencies, for example Farm & Charm and Architectury | Turning a crank, pressing, drawing liquid and pouring |
 
-1. Open **Advanced → Senses** and leave **Station cursor** on. The Controlify virtual mouse can be used with the stick alone. To add motion, try **Station gyro** at **35%** and save. It defaults to zero and requires a controller with gyro available to Controlify.
+1. Open **Advanced → Senses** and leave **Station cursor** on. The Controlify virtual mouse can be used with the stick alone. To add motion, try **Station gyro** at **35%** and save. Higher values move the board tool, ladle and skillet farther for the same hand movement. A small noise filter stays active at every setting. Station gyro defaults to zero and requires a controller with gyro available to Controlify.
 2. Focus the cooking pot and grab the ladle with Controlify's virtual mouse click. Roll the controller side to side and tilt its nose up and down to trace a circle. Turning left or right (yaw) has no effect on stirring.
-3. At the cutting board, aim with the stick or touchpad. Gyro activates as soon as the tool appears. Keep aiming at the mark and use the motion below. With **Station gyro** above zero, only motion can perform board strokes and stir the pot. Buttons still grab and release the ladle, move ingredients and assemble dishes. Set **Station gyro** to **0%** to restore clicks and cursor stirring, including if your controller disconnects.
+3. At the cutting board, aim with the stick or touchpad. Gyro activates as soon as the tool appears. Keep aiming at the mark and use the motion below. With **Station gyro** above zero and a gyro controller active, use motion for board strokes, stirring and skillet tosses. Buttons still grab and release tools, move ingredients and assemble dishes. With mixed input off, switching to keyboard and mouse restores normal station controls. Set **Station gyro** to **0%** to use clicks and cursor controls on the controller too.
 4. Adjust **Station feedback** to feel stirring, cuts, skillet tosses, pouring and controls. The pot uses brown noise that grows with the ladle's actual speed up to the station's swirl limit. The knife uses the cutting sound played by Farmer's Delight, so muting that sound also mutes the cutting feedback.
 5. Enable Controlify's **HD Haptics** for inventory navigation. Moving across slots in the Diegesis inventory drawer requests Controlify's own navigation cue. Moving within a single slot should stay quiet.
+
+#### Hands-On Delight skillet
+
+Hold the interaction button on the **handle** to lift the skillet slightly above the stove. Turn left or right to swing the pan, tilt the controller nose up or down to tip it, or roll the controller to lower one side. A quick upward pitch flick tosses food. Sliding or lifting the controller without rotating it has no effect.
+
+The pan smooths out small jolts and holds its angle when you stop rotating. Release the handle and the pan eases back onto the stove over a quarter second. You can grab it again mid-return. When the rim or handle meets a block or you reach a rotation limit, the skillet recoils slightly and springs back. Faster turns give a stronger rebound. These movements are local to your station view. Hands-On Delight handles the actual toss.
+
+Both grips give a short tap when the skillet hits a block or reaches a rotation limit. Faster hits feel stronger. Holding the pan against a limit keeps it quiet until the next hit.
+
+The grips also follow the skillet's actual sizzle sound. Tossing food mutes the sizzle in the grips while Minecraft keeps playing the sound normally. A **75 Hz** pulse hits both grips when the food lands and fades over **280 ms**. The sizzle resumes immediately at its normal strength when the toss animation ends. Sizzling and landing also work with button controls when **Station gyro** is zero. **Station feedback** adjusts all three effects.
 
 #### Hands-On Delight board gestures
 

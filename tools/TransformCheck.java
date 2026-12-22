@@ -110,6 +110,7 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
         if (service.getResourceAsStream("com/pockyl/handson_delight/client/BoardBehavior.class")!=null) {
             targets.put("com.pockyl.handson_delight.client.BoardBehavior",4);
             targets.put("com.pockyl.handson_delight.client.PotBehavior",4);
+            targets.put("com.pockyl.handson_delight.client.SkilletBehavior",6);
         }
         String base="dev.isxander.controlify.";
         for (String prefix: List.of("", "impl.")) {
@@ -136,6 +137,28 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
                 if (insn instanceof MethodInsnNode call && call.name.contains("senses$")) calls++;
             if (calls < entry.getValue()) throw new AssertionError(name+" injections: "+calls);
             if (name.endsWith(".VirtualMouseHandler")) verifyMouse(node);
+            if (name.endsWith(".SkilletBehavior")) {
+                for (var hook : Map.of("toss","takeoff","lambda$tossed$38","impact","frame","swing","onClose","closePan").entrySet()) {
+                    if (node.methods.stream().filter(m -> m.name.equals(hook.getKey()))
+                            .flatMap(m -> Arrays.stream(m.instructions.toArray()))
+                            .noneMatch(i -> i instanceof MethodInsnNode c && c.name.contains("senses$"+hook.getValue())))
+                        throw new AssertionError("Missing skillet hook "+hook);
+                }
+                for (String input : List.of("onEvent","stroked")) {
+                    MethodNode handler=node.methods.stream().filter(m -> m.name.equals(input)).findFirst().orElseThrow();
+                    int gated=0;
+                    for (AbstractInsnNode instruction : handler.instructions) {
+                        if (!(instruction instanceof MethodInsnNode call)) continue;
+                        if (call.name.equals("toss")) throw new AssertionError("Ungated skillet toss in "+input);
+                        if (call.name.contains("senses$manualToss")) gated++;
+                    }
+                    if (gated!=(input.equals("stroked") ? 2 : 1)) throw new AssertionError("Missing toss gate in "+input);
+                }
+                if (node.methods.stream().filter(m -> m.name.contains("senses$swing"))
+                        .flatMap(m -> Arrays.stream(m.instructions.toArray()))
+                        .noneMatch(i -> i instanceof MethodInsnNode c && c.name.equals("toss")))
+                    throw new AssertionError("Missing gyro toss");
+            }
             if (name.endsWith(".BoardBehavior")) {
                 for (String input : List.of("onEvent","onItemClick")) {
                     MethodNode handler=node.methods.stream().filter(m -> m.name.equals(input)).findFirst().orElseThrow();

@@ -8,7 +8,7 @@ import java.util.*;
 /** A bounded 48 kHz mixer. Nothing in this class changes Minecraft's OpenAL data. */
 final class Mixer {
     static final int RATE = 48000, FRAMES = 240;
-    enum Route { IGNORE, STEP, BLOCK, WEAPON, PLAYER, DAMAGE, SPEAKER, PULSE, SWIM, SPLASH, THROW, TELEPORT, STATION, FISHING, EXPLOSION, LIGHTNING }
+    enum Route { IGNORE, STEP, BLOCK, WEAPON, PLAYER, DAMAGE, SPEAKER, PULSE, SWIM, SPLASH, THROW, TELEPORT, STATION, SIZZLE, FISHING, EXPLOSION, LIGHTNING }
     static Route route(String id, String category, double distance2, boolean mining) {
         if (category.equals("MUSIC") || category.equals("RECORDS")) return Route.IGNORE;
         if (distance2<=4096 && (id.endsWith(":entity.generic.explode")
@@ -136,7 +136,10 @@ final class Mixer {
             dc += .004f * (signal - dc);
             low += (.009f + (.009f + .048f*s.sharpness)*room.cutoff) * (signal - dc - low);
             sub += .014f * (low - sub);
-            return (low + (s.bass*2.4f-1)*sub) * 2.4f * track.volume;
+            float grip=(low + (s.bass*2.4f-1)*sub) * 2.4f;
+            // The three quiet fry clips overlap. Lift small crackles and bound loud pack replacements.
+            if (route==Route.SIZZLE) grip=.85f*grip/(.022f+Math.abs(grip));
+            return grip * track.volume;
         }
     }
 
@@ -173,7 +176,46 @@ final class Mixer {
         speed=Double.isFinite(blocksPerTick) && blocksPerTick>0 ?
                 (float)Math.min(1,.12+blocksPerTick*.34) : 0;
     }
-    synchronized void clear() { voices.clear(); speed=wind=stirLevel=stirEnvelope=brown=0; }
+    // A short, higher tap for a hard stop, separate from the food landing.
+    private static final float[] IMPACT=skilletWave(125,80,.019);
+    private static final float[] LANDING=skilletWave(75,280,.063);
+    private static float[] skilletWave(int hz,int ms,double decay) {
+        float[] wave=new float[RATE*ms/1000];
+        for (int i=0;i<wave.length;i++) {
+            double t=(double)i/RATE;
+            wave[i]=(float)(.88*Math.sin(2*Math.PI*hz*t)*Math.exp(-t/decay)*Math.min(1,(ms*.001-t)/.02));
+        }
+        return wave;
+    }
+    private int impact=IMPACT.length;
+    private float impactGain;
+    synchronized void skilletImpact(float strength) {
+        if (!(strength>0)) return;
+        // Merge close contacts without queuing pulses or restarting the waveform.
+        if (impact<RATE/25) {
+            impactGain=Math.max(impactGain,strength);
+            return;
+        }
+        impactGain=strength;
+        impact=0;
+    }
+    private int landing=LANDING.length;
+    private boolean airborne;
+    synchronized void skilletAirborne(boolean value) { airborne=value; }
+    synchronized void skilletLanding() { landing=0; }
+    synchronized void endSkillet() {
+        airborne=false;
+        impact=IMPACT.length;
+        landing=LANDING.length;
+        voices.removeIf(v -> v.route==Route.SIZZLE);
+    }
+    synchronized void clear() {
+        voices.clear();
+        impact=IMPACT.length;
+        speed=wind=stirLevel=stirEnvelope=brown=0;
+        landing=LANDING.length;
+        airborne=false;
+    }
 
     // The vanilla bow is silent at full draw. Supply a short tactile cue at the transition.
     void cue(int hz, int milliseconds) {
@@ -194,6 +236,16 @@ final class Mixer {
     synchronized void render(short[] output, Settings config, float master) {
         if (output.length!=sum.length) sum=new float[output.length];
         Arrays.fill(sum, 0);
+        for (int i=0;i<sum.length && impact<IMPACT.length;i+=4) {
+            float tap=IMPACT[impact++]*impactGain*config.stations*config.haptics;
+            sum[i+2]+=tap;
+            sum[i+3]+=tap;
+        }
+        for (int i=0;i<sum.length && landing<LANDING.length;i+=4) {
+            float hit=LANDING[landing++]*config.stations*config.haptics;
+            sum[i+2]+=hit;
+            sum[i+3]+=hit;
+        }
         // Continuous phase and a short envelope keep the air rush smooth across game ticks.
         float stirTarget=System.nanoTime()<stirUntil ? stirLevel : 0;
         if (stirTarget>0 || stirEnvelope>.0001f) {
@@ -227,7 +279,7 @@ final class Mixer {
                 case DAMAGE, PULSE -> config.damage;
                 case SWIM -> .48f * config.water;
                 case SPLASH -> config.water;
-                case STATION -> config.stations;
+                case STATION, SIZZLE -> config.stations;
                 case FISHING -> config.fishing;
                 case EXPLOSION -> config.blasts;
                 case LIGHTNING -> config.lightning;
@@ -239,6 +291,8 @@ final class Mixer {
             if (v.track.paused) continue;
             for (int i = 0; i < sum.length; i += 4) {
                 float x = v.sample(config);
+                // Advance the real audio while airborne. Resume in sync, without replaying the start.
+                if (v.route==Route.SIZZLE && airborne) continue;
                 if (local) {
                     sum[i] += v.speaker * config.speaker;
                     sum[i+1] += v.speaker * config.speaker;

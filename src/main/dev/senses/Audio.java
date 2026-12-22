@@ -31,7 +31,8 @@ public final class Audio {
             if (source.route == null || source.route != Mixer.Route.IGNORE)
                 source.track.add(Mixer.Pcm.copy(data,fmt,2));
         } else {
-            Mixer.Pcm clip = Mixer.Pcm.copy(data,fmt,2);
+            // Farmer's Delight sizzles run for about 4.4 seconds.
+            Mixer.Pcm clip = Mixer.Pcm.copy(data,fmt,Stations.listening() ? 5 : 2);
             if (clip != null) clips.put(buffer,clip);
         }
     }
@@ -74,8 +75,8 @@ public final class Audio {
         try {
             String id = call(sound,"getIdentifier/getLocation/m_7904_").toString();
             if (!player.enabled()) {
-                s.route=Stations.knifeSound(sound,id) ? Mixer.Route.STATION : Mixer.Route.IGNORE;
-                if (s.route==Mixer.Route.STATION) Client.MIXER.start(s.track,s.route);
+                s.route=Stations.stationRoute(sound,id);
+                if (s.route!=Mixer.Route.IGNORE) Client.MIXER.start(s.track,s.route);
                 return;
             }
             String category = ((Enum<?>)call(sound,"getSource/m_8070_")).name();

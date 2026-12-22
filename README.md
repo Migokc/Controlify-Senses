@@ -6,8 +6,8 @@
 
 Walk from wool onto gravel and feel the change in the grips. Mine stone with your fist, then switch to a pickaxe and feel R2 ease up. Controlify Senses uses the sounds Minecraft actually plays, so a resource pack can change how a block feels.
 
-> **Alpha · Windows x64 · USB and Bluetooth**<br>
-> Download **0.5.5-alpha** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.5-alpha/controlify-senses-0.5.5-alpha-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.5-alpha/controlify-senses-0.5.5-alpha-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
+> **Beta · Windows x64 · USB and Bluetooth**<br>
+> Download **0.5.6-beta** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.6-beta/controlify-senses-0.5.6-beta-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.6-beta/controlify-senses-0.5.6-beta-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
 
 For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remove any separate Controlify 4.1 jar and use the bundled version. [Installation guide](GUIDE.md#install) · [All releases](https://github.com/Migokc/Controlify-Senses/releases)
 
@@ -74,7 +74,7 @@ Hold L2 halfway to cap a shot at 50% power. Squeezing fully still takes the usua
 
 - [Presence Footsteps](https://modrinth.com/mod/presence-footsteps-forge) supplies extra footstep sounds for the grips.
 - [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) supplies room and filtering data for an approximation of the game's reverb.
-- [Diegesis](https://modrinth.com/mod/pyljrXOa) stations support the virtual cursor and grip feedback in Hands-On Delight, Vanilla, Furniture, Let's Do and [Fishing](https://www.curseforge.com/minecraft/mc-mods/hands-on-fishing). In Hands-On Delight, use optional gyro to stir with roll and pitch or perform [board gestures](GUIDE.md#hands-on-delight-board-gestures) as soon as a tool appears. Aim with the stick or touchpad. With Fishing, feel nibbles and fish runs through the grips and line tension while reeling. [Station setup and dependencies](GUIDE.md#hands-on-mods-and-diegesis)
+- [Diegesis](https://modrinth.com/mod/pyljrXOa) stations support the virtual cursor and grip feedback in Hands-On Delight, Vanilla, Furniture, Let's Do and [Fishing](https://www.curseforge.com/minecraft/mc-mods/hands-on-fishing). In Hands-On Delight, use motion to [toss food in the skillet](GUIDE.md#hands-on-delight-skillet), stir with roll and pitch or perform [board gestures](GUIDE.md#hands-on-delight-board-gestures) as soon as a tool appears. Aim with the stick or touchpad. With Fishing, feel nibbles and fish runs through the grips and line tension while reeling. [Station setup and dependencies](GUIDE.md#hands-on-mods-and-diegesis)
 
 Install these mods separately on compatible versions.
 

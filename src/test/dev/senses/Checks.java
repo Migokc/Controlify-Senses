@@ -64,6 +64,7 @@ public final class Checks {
         assert !tool.update(item,"CUT",up,true) && !tool.update(item,"CUT",down,false);
         assert !tool.update(item,"CUT",still,true) : "No queued stroke";
         assert !tool.update(item,"SMASH",down,true);
+        assert tool.height(item,4)<4 : "Slow positioning before a smash";
         assert tool.update(item,"SMASH",new Stations.Motion(.12,0,0,2,.05),true);
         assert tool.update(item,"PRY",up,true);
         assert tool.update(item,"STRIP",right,true);
@@ -161,6 +162,7 @@ public final class Checks {
         ShieldChecks.run();
         InputChecks.run();
         stationTools();
+        SkilletChecks.run();
         MiningChecks.run();
         LocalSoundChecks.run();
         assert route("minecraft:entity.generic.explode","BLOCKS",64,false)==Route.EXPLOSION;
@@ -232,7 +234,10 @@ public final class Checks {
         assert Stations.motion(-1,1,.5,.05,false)>0;
         assert Stations.motion(.5,.5,.5,.05,false)==Stations.motion(.025,.025,.5,.05,true);
         assert Stations.motion(Double.NaN,0,1,.01,false)==0;
-        assert Stations.motion(800,0,1,5,false)>=-.15;
+        assert Stations.motion(800,0,1,5,false)==0;
+        assert Stations.motion(.035,0,.35,.05,false)<0;
+        assert Stations.motion(4,0,1,.05,false)==2*Stations.motion(4,0,.5,.05,false);
+        assert Math.abs(Stations.motion(4,0,1,.05,false)-100*Stations.motion(.04,0,1,.05,false))<1e-9;
         assert Stations.focusScreen("com.pockyl.diegesis.impl.client.focus.FocusScreen");
         assert !Stations.focusScreen("net.minecraft.client.gui.screens.inventory.CraftingScreen");
         assert !Stations.focusScreen("another.mod.FocusScreen");

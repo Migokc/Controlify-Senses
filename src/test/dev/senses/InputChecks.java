@@ -9,6 +9,8 @@ final class InputChecks {
         public boolean isController() { return this!=KEYBOARD_MOUSE; }
     }
     record Api(Mode currentInputMode,Object config) {}
+    record StationApi(Mode currentInputMode,Optional<?> getCurrentController) {}
+    record StationPad(Optional<?> gyro) {}
     static class ControlifyConfig {}
     static class ConfigManager {
         public boolean mixedInput;
@@ -26,6 +28,16 @@ final class InputChecks {
     }
 
     static void run() throws ReflectiveOperationException {
+        var sensor=new Object();
+        var connected=Optional.of(new StationPad(Optional.of(sensor)));
+        for (Mode mode:new Mode[]{Mode.CONTROLLER,Mode.KEYBOARD_MOUSE,Mode.MIXED,Mode.KEYBOARD_MOUSE}) {
+            var api=new StationApi(mode,connected);
+            assert Stations.stationGyro(api,.35)==(mode==Mode.KEYBOARD_MOUSE ? null : sensor)
+                    : "Station must release manual controls immediately on keyboard handoff";
+            assert Stations.stationGyro(api,0)==null;
+            assert Stations.stationGyro(new StationApi(mode,Optional.empty()),.35)==null;
+            assert Stations.stationGyro(new StationApi(mode,Optional.of(new StationPad(Optional.empty()))),.35)==null;
+        }
         var legacy=new LegacyPad();
         var global=new ConfigManager();
         var modern=new Pad(true);

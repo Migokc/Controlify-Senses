@@ -17,7 +17,13 @@ public final class Stations {
         minecraft=game;
         windowActive=active;
         Object current=active ? screen(game) : null;
-        if (current!=stationScreen) lastSlot=-1;
+        if (current!=stationScreen) {
+            lastSlot=-1;
+            if (stationScreen!=null) {
+                airbornePan=null;
+                Client.MIXER.endSkillet();
+            }
+        }
         stationScreen=current;
         if (heldScreen!=current) heldScreen=null;
     }
@@ -96,12 +102,11 @@ public final class Stations {
 
     // Legacy Controlify supplies radians/second. Controlify 4 integrates each frame itself.
     static double motion(double axis,double other,double sensitivity,double dt,boolean integrated) {
-        if (!Double.isFinite(axis) || !Double.isFinite(other) || sensitivity<=0 || dt<=0) return 0;
-        double length=Math.hypot(axis,other);
-        double deadzone=.04*(integrated?dt:1);
-        if (length<=deadzone) return 0;
-        double delta=-axis*(integrated?1:dt)*(1-deadzone/length)*sensitivity*2.2;
-        return Math.max(-.15,Math.min(.15,delta));
+        if (!Double.isFinite(axis) || !Double.isFinite(other) || sensitivity<=0 || !(dt>0 && dt<=.15)) return 0;
+        // Reject sensor chatter before applying gain. Preserve the whole angle
+        // once moving, including fast turns on a low frame rate.
+        if (Math.hypot(axis,other)<=.032*(integrated?dt:1)) return 0;
+        return -axis*(integrated?1:dt)*sensitivity*2.2;
     }
 
     public record Point(double x,double y) {}
@@ -115,26 +120,39 @@ public final class Stations {
         double roll=(float)call(state,"z");
         if (ladle) roll=-roll;
         double yaw=ladle ? 0 : (float)call(state,"y");
+        if (!Double.isFinite(pitch+yaw+roll)) return null;
+        double period=integrated?dt:1;
         return new Motion(motion(pitch,ladle?roll:0,sensitivity,dt,integrated),
                 motion(yaw,0,sensitivity,dt,integrated),
                 motion(roll,ladle?pitch:0,sensitivity,dt,integrated),
-                -pitch/(integrated?dt:1),dt);
+                -pitch/period,dt);
     }
 
-    // Input ownership follows the setting even between samples or when the pad disconnects.
-    public static boolean gyroEnabled() { return Client.CONFIG.stationGyro>0; }
+    // Controlify can switch modes on the click itself, before the next client tick.
+    // Block native station gestures only while a controller can supply gyro input.
+    static Object stationGyro(Object api,double sensitivity) throws ReflectiveOperationException {
+        if (sensitivity<=0 || api==null || !(boolean)call(call(api,"currentInputMode"),"isController")) return null;
+        Object pad=((Optional<?>)call(api,"getCurrentController")).orElse(null);
+        return pad==null ? null : ((Optional<?>)call(pad,"gyro")).orElse(null);
+    }
+
+    public static boolean gyroEnabled() {
+        try {
+            return stationGyro(controlify,Client.CONFIG.stationGyro)!=null;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            inputProblem(e);
+            return false;
+        }
+    }
 
     public static Motion gyro(Object station,float dt,boolean ladle) {
-        if (minecraft==null || !windowActive || !gyroEnabled() || dt<=0 || dt>.15 || !inStation()) return null;
+        if (minecraft==null || !windowActive || Client.CONFIG.stationGyro<=0 || dt<=0 || dt>.15 || !inStation()) return null;
         try {
             if (!(boolean)call(station,"isFocused")) return null;
             if (controlify==null) {
                 try { api(false); } catch (ClassNotFoundException missing) { api(true); }
             }
-            if (!(boolean)call(call(controlify,"currentInputMode"),"isController")) return null;
-            Object pad=((Optional<?>)call(controlify,"getCurrentController")).orElse(null);
-            if (pad==null) return null;
-            Object gyro=((Optional<?>)call(pad,"gyro")).orElse(null);
+            Object gyro=stationGyro(controlify,Client.CONFIG.stationGyro);
             if (gyro==null) return null;
             Object state=call(gyro,"getState");
             boolean modern=controlify.getClass().getName().startsWith("dev.isxander.controlify.impl.");
@@ -155,10 +173,48 @@ public final class Stations {
                 stationSounds.put(sound,stationScreen);
         } catch (ReflectiveOperationException ignored) {}
     }
-    static boolean knifeSound(Object sound,String id) {
-        if (!id.equals("farmersdelight:block.cutting_board.knife_cut")) return false;
+    static boolean listening() { return stationScreen!=null; }
+    static Mixer.Route stationRoute(Object sound,String id) {
         Object from=stationSounds.remove(sound);
-        return from!=null && from==stationScreen;
+        if (from==null || from!=stationScreen) return Mixer.Route.IGNORE;
+        return switch(id) {
+            case "farmersdelight:block.cutting_board.knife_cut" -> Mixer.Route.STATION;
+            case "farmersdelight:block.skillet.sizzle" -> Mixer.Route.SIZZLE;
+            default -> Mixer.Route.IGNORE;
+        };
+    }
+
+    private static Object airbornePan;
+    private static int pendingLandings;
+    public static void skilletToss(Object view) {
+        if (!listening() || !inStation() || Client.CONFIG.stations<=0 || Client.CONFIG.haptics<=0) return;
+        try {
+            if (!(boolean)call(view,"isFocused")) return;
+            // A hard toss can still be coming down when the next one is accepted.
+            pendingLandings=view==airbornePan ? Math.min(2,pendingLandings+1) : 1;
+            airbornePan=view;
+            Client.MIXER.skilletAirborne(true);
+        } catch (ReflectiveOperationException | RuntimeException e) { inputProblem(e); }
+    }
+
+    public static void skilletLand(Object view) {
+        if (view!=airbornePan || pendingLandings==0 || !inStation()) return;
+        pendingLandings--;
+        Client.MIXER.skilletLanding();
+    }
+
+    public static void skilletSettled(Object view) {
+        if (view!=airbornePan) return;
+        // Fallback for versions that rename the scheduled landing callback.
+        if (pendingLandings>0) skilletLand(view);
+        airbornePan=null;
+        Client.MIXER.skilletAirborne(false);
+    }
+
+    public static void skilletClosed(Object view) {
+        if (airbornePan!=null && view!=airbornePan) return;
+        airbornePan=null;
+        Client.MIXER.endSkillet();
     }
 
     private static int lastSlot=-1;
