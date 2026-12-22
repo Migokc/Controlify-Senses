@@ -111,7 +111,9 @@ public final class Stations {
     static Motion axes(Object state,double sensitivity,double dt,boolean integrated,boolean ladle)
             throws ReflectiveOperationException {
         double pitch=(float)call(state,"x");
+        // The pot's horizontal axis runs opposite to the board's roll axis.
         double roll=(float)call(state,"z");
+        if (ladle) roll=-roll;
         double yaw=ladle ? 0 : (float)call(state,"y");
         return new Motion(motion(pitch,ladle?roll:0,sensitivity,dt,integrated),
                 motion(yaw,0,sensitivity,dt,integrated),

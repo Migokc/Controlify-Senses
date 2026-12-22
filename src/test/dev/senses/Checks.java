@@ -42,9 +42,11 @@ public final class Checks {
             float unit=integrated?.05f:1;
             var yaw=Stations.axes(new Gyro(0,unit,0),1,.05,integrated,true);
             var roll=Stations.axes(new Gyro(0,0,unit),1,.05,integrated,true);
+            var reverse=Stations.axes(new Gyro(0,0,-unit),1,.05,integrated,true);
             var pitch=Stations.axes(new Gyro(unit,0,0),1,.05,integrated,true);
             assert yaw.turn()==0 && yaw.roll()==0 && yaw.down()==0;
-            assert roll.roll()<0 && roll.down()==0 && pitch.roll()==0 && pitch.down()<0;
+            assert roll.roll()>0 && reverse.roll()==-roll.roll() : "Ladle must follow both roll directions";
+            assert roll.down()==0 && reverse.down()==0 && pitch.roll()==0 && pitch.down()<0;
             var board=Stations.axes(new Gyro(-2*unit,unit,unit),1,.05,integrated,false);
             assert board.down()>0 && board.turn()<0 && board.roll()<0 && board.downSpeed()>1.5;
         }
