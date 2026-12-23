@@ -158,6 +158,11 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
                         .flatMap(m -> Arrays.stream(m.instructions.toArray()))
                         .noneMatch(i -> i instanceof MethodInsnNode c && c.name.equals("toss")))
                     throw new AssertionError("Missing gyro toss");
+                if (node.methods.stream().filter(m -> m.name.contains("senses$swing"))
+                        .flatMap(m -> Arrays.stream(m.instructions.toArray()))
+                        .anyMatch(i -> i instanceof FieldInsnNode f && f.getOpcode()==Opcodes.GETFIELD
+                                && f.name.equals("tossedThisPress")))
+                    throw new AssertionError("A previous toss still blocks the next gyro flick");
             }
             if (name.endsWith(".BoardBehavior")) {
                 for (String input : List.of("onEvent","onItemClick")) {

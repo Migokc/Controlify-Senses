@@ -10,7 +10,8 @@ public final class SkilletMotion {
     public SkilletMotion() { this(new SkilletSpace()); }
     SkilletMotion(SkilletSpace space) { this.space=space; }
     private boolean warned;
-    private double pitch,yaw,roll,impulse;
+    private double pitch,yaw,roll,impulse,quietTime;
+    private boolean flickSpent;
     // Keep the requested grip independent of the displayed recoil. A held
     // contact must not generate a fresh impact on every render frame.
     private Pose grip=Pose.REST, pose=Pose.REST;
@@ -98,9 +99,17 @@ public final class SkilletMotion {
 
         // Only an upward pitch flick can toss, even during a fast roll.
         double speed=-motion.downSpeed();
+        // Consume a flick even if the station refuses it during cooldown.
+        // Lowering the nose or pausing briefly readies another on this grip.
+        if (flickSpent) {
+            quietTime=speed<1 ? quietTime+dt : 0;
+            if (speed<-.5 || quietTime>=.06) flickSpent=false;
+            return -1;
+        }
         impulse=speed>=2 ? impulse+speed*dt : 0;
         if (impulse<.105 || pitch<=0 || space.limit(target).y()<lift*.9) return -1;
-        impulse=0;
+        flickSpent=true;
+        quietTime=impulse=0;
         return (float)Math.min(1,.2+(speed-2)*.16);
     }
 
@@ -164,7 +173,8 @@ public final class SkilletMotion {
         vertical.reset();
         depth.reset();
         wall=0;
-        pitch=yaw=roll=impulse=impactSpeed=0;
+        flickSpent=false;
+        pitch=yaw=roll=impulse=quietTime=impactSpeed=0;
     }
 
     public void returnFrame(double dt) {

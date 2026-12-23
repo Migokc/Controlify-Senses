@@ -106,7 +106,7 @@ Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mo
 
 #### Hands-On Delight skillet
 
-Hold the interaction button on the **handle** to lift the skillet slightly above the stove. Turn left or right to swing the pan, tilt the controller nose up or down to tip it, or roll the controller to lower one side. A quick upward pitch flick tosses food. Sliding or lifting the controller without rotating it has no effect.
+Hold the interaction button on the **handle** to lift the skillet slightly above the stove. Turn left or right to swing the pan, tilt the controller nose up or down to tip it, or roll the controller to lower one side. Flick the nose upward to toss the food. **Keep holding the handle** for more flips. Lower the nose or pause briefly, then flick up again after the skillet's normal cooldown. Sliding or lifting the controller without rotating it has no effect.
 
 The pan smooths out small jolts and holds its angle when you stop rotating. Release the handle and the pan eases back onto the stove over a quarter second. You can grab it again mid-return. When the rim or handle meets a block or you reach a rotation limit, the skillet recoils slightly and springs back. Faster turns give a stronger rebound. These movements are local to your station view. Hands-On Delight handles the actual toss.
 

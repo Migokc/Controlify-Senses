@@ -41,6 +41,23 @@ final class SkilletChecks {
                 var still=Stations.axes(new Checks.Gyro(0,0,0),.35,dt,integrated,false);
                 var slow=Stations.axes(new Checks.Gyro(unit,0,0),.35,dt,integrated,false);
                 var flick=Stations.axes(new Checks.Gyro(4*unit,0,0),.35,dt,integrated,false);
+                var lower=Stations.axes(new Checks.Gyro(-unit,0,0),.35,dt,integrated,false);
+                pan.close();
+                for (int repeat=0;repeat<3;repeat++) {
+                    int flips=0;
+                    for (int n=0;n<fps;n++) if (pan.advance(flick)>=0) flips++;
+                    assert flips==1 : "Expected one flip per upward flick on the same grip";
+                    for (int n=0;n<fps/8;n++) assert pan.advance(repeat==0?lower:still)<0;
+                }
+                // A flick that the station rejects must not repeat when the cooldown expires.
+                int attempts=0;
+                for (int n=0;n<fps;n++) {
+                    if (pan.advance(flick)>=0) {
+                        assert n*dt<.42 : "Stale toss after cooldown";
+                        attempts++;
+                    }
+                }
+                assert attempts==1;
                 pan.close();
                 for(int n=0;n<fps;n++) assert pan.advance(slow)<0 : "Slow tilt tossed food";
                 pan.close();

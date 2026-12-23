@@ -43,7 +43,9 @@ abstract class SkilletMixin {
             return;
         }
         float strength=senses$pan.frame(view,dt);
-        if (!tossedThisPress && strength>=0) tossedThisPress=toss(view,strength);
+        // Mark the press handled so release cannot toss again. The native
+        // cooldown still applies to each new gyro flick on the same grip.
+        if (strength>=0 && toss(view,strength)) tossedThisPress=true;
         senses$pan.draw();
     }
 
