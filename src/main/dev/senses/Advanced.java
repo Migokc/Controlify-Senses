@@ -94,7 +94,7 @@ public final class Advanced {
 
     private OptionGroup lighting() {
         return OptionGroup.createBuilder().name(text("Senses  /  Lightbar & player LEDs"))
-            .option(choice("Lightbar","Context follows health in play, gray in inventory, teal at a crafting table, amber at a furnace and black on pause. Player LEDs stay independent.",
+            .option(choice("Lightbar","Context follows health, furnace fuel, brewing and liquid colors. Crafting tables are dark brown. Pause fades to black. Color changes ease over half a second. Player LEDs stay independent.",
                 Settings.MODES,s->s.mode,(s,v)->s.mode=v))
             .option(option("Base color","Used for Solid, Breathing and full health.",s->s.color,(s,v)->s.color=v,
                 o->ColorControllerBuilder.create(o).allowAlpha(false)))
@@ -111,11 +111,12 @@ public final class Advanced {
             .option(option("Keep fullscreen","Prevent automatic minimization when a Windows GLFW fullscreen window loses focus. Turn off to restore normal minimization.",s->s.keepFullscreen,(s,v)->s.keepFullscreen=v,TickBoxControllerBuilder::create))
             .option(option("Menu trackpad","Touch anywhere on the pad to point at the corresponding spot on the entire screen. Lift and use the D-pad to resume navigation.",s->s.trackpad>0,(s,v)->s.trackpad=v?1:0,TickBoxControllerBuilder::create))
             .option(option("Cursor trail","Fade a copy of the touch cursor from each frame over 125 ms.",s->s.trail,(s,v)->s.trail=v,TickBoxControllerBuilder::create))
-            .option(option("Analog bow","Limit bow draw with the use trigger when the server supports it. Full draw still takes time.",s->s.analogBow,(s,v)->s.analogBow=v,TickBoxControllerBuilder::create))
+            .option(option("Analog bow","Start drawing at 5% trigger travel on supported servers. Release quickly to shoot or slowly to lower the bow.",s->s.analogBow,(s,v)->s.analogBow=v,TickBoxControllerBuilder::create))
             .option(option("Adaptive triggers","Apply weapon and mining resistance.",s->s.triggers,(s,v)->s.triggers=v,TickBoxControllerBuilder::create))
             .option(slider("Mining force","Scales the pull for the current tool and target. Very fast breaks stay free.",s->s.mining,(s,v)->s.mining=v))
             .option(option("Station cursor","Enable Controlify's virtual mouse automatically at Diegesis stations.",s->s.stationCursor,(s,v)->s.stationCursor=v,TickBoxControllerBuilder::create))
-            .option(slider("Station gyro","Controls how far the board tool, ladle and skillet move for the same hand motion. Try 35%. Hold the skillet handle to pitch, turn or roll the pan. Flick up to toss. Stir with roll and pitch. Zero restores button and cursor controls.",s->s.stationGyro,(s,v)->s.stationGyro=v))
+            .option(slider("Fishing gyro","Hands-On Fishing 1.2.0+ with hand casting. Hold Use and flick forward to cast as your wrist stops. Faster swings and sharper stops cast farther. Release and press again to reel. Zero restores button casting.",s->s.castGyro,(s,v)->s.castGyro=v))
+            .option(slider("Station gyro","Try 35% for board tools, skillets and stirring. Grab a ladle or alchemy rod, then stir with roll and pitch. Hold a skillet handle and flick up to toss. Zero restores button and cursor controls.",s->s.stationGyro,(s,v)->s.stationGyro=v))
             .option(option("Swap L2 and R2","Match reversed attack and use bindings.",s->s.swap,(s,v)->s.swap=v,TickBoxControllerBuilder::create))
             .option(option("Avoid duplicate rumble","Suppress matching Controlify gameplay vibration while Senses is active. Keep menu and inventory feedback.",
                 s->s.suppress,(s,v)->s.suppress=v,TickBoxControllerBuilder::create))

@@ -4,8 +4,11 @@
   "package": "dev.senses.mixin",
   "compatibilityLevel": "JAVA_17",
   "mixins": ["BowItemMixin"],
-  "client": ["ClientMixin", "MiningMixin", "LocalActionMixin", "BowReleaseMixin", "BowKeyMixin", "BowDisplayMixin", "PearlMixin", "BufferMixin", "ChannelMixin", "PlaybackMixin", "BoundSoundMixin", "PhysicsMixin",
-             "FishingMixin", "PotMixin", "BoardMixin", "SkilletMixin", "StationMixin", "StationMenuMixin", "StationInputMixin", "StationMouseMixin", "ModernStationMouseMixin", "ModernCursorMixin",
+  "client": ["ClientMixin", "MiningMixin", "LocalActionMixin", "BowReleaseMixin", "BowKeyMixin", "BowDisplayMixin", "BowFrameMixin", "ModernBowFrameMixin", "PearlMixin", "BufferMixin", "ChannelMixin", "PlaybackMixin", "BoundSoundMixin", "PhysicsMixin",
+             "FishingMixin", "PotMixin", "AlchemyMixin", "BoardMixin", "SkilletMixin", "StationMixin", "StationMenuMixin", "StationInputMixin", "StationMouseMixin", "ModernStationMouseMixin", "ModernCursorMixin",
+             "BowlMixin", "BakingMatMixin", "DoughMixin", "PalmBarMixin", "LiquidMixin", "DipMixin",
+             "FrameHandsMixin", "PetGestureMixin", "AlchemyDrawerMixin",
+             "CastMotionMixin", "CastLookMixin", "ModernCastLookMixin",
              "HdDriverMixin", "LegacyHdMixin", "BluetoothWarningMixin", "ModernBluetoothWarningMixin",
              "RumbleMixin", "FeedbackMixin", "AdvancedMixin", "ModernSettingsMixin"],
   "injectors": { "defaultRequire": 1 }

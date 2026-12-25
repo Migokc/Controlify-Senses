@@ -85,6 +85,7 @@ public final class Fishing {
     }
 
     Effects.Pair update(Object mc,Object player,Object active,int ticks,Effects.Pair base) {
+        if (GyroCast.aiming()) return new Effects.Pair(base.attack(),Effects.resist(GyroCast.force()));
         if (unavailable) return base;
         try {
             if (lookup==null) {

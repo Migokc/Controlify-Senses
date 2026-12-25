@@ -89,14 +89,15 @@ final class SkilletChecks {
                     for(int n=0;n<fps/6;n++) assert pan.advance(bank)<0 : "Rolling tossed food";
                     for(int n=0;n<fps;n++) pan.advance(still);
                     Pose rolled=pan.pose();
-                    assert Math.abs(rolled.roll()-side*.48)<1e-8 : "Wrong roll direction or limit";
-                    assert rolled.y()>=7*Math.abs(Math.sin(rolled.roll()))-1e-8 : "Rim below stove";
-                    assert rolled.x()==0 && rolled.z()==0 && rolled.pitch()==0 && rolled.yaw()==0;
+                    assert side*rolled.roll()>.48 && side*rolled.roll()<.65 : "Expected bounded roll past the stop";
+                    assert Math.abs(rolled.roll()-side*.48-rolled.x()/16)<1e-8 : "Roll and spring fell out of sync";
+                    assert Math.abs(rolled.y()-.9)<1e-8 : "Empty space lifted the rim";
+                    assert side*rolled.x()>0 && rolled.z()==0 && rolled.pitch()==0 && rolled.yaw()==0;
                     assert pan.frame(null,.2f)<0 && pan.pose().equals(rolled) : "Long frame reset the grip";
                     pan.returnFrame(.025);
                     assert pan.pose().equals(rolled.scale(.5));
                     pan.advance(still);
-                    assert Math.abs(pan.pose().roll())>0 && Math.abs(pan.pose().roll())<.24 : "Re-grab snapped";
+                    assert Math.abs(pan.pose().roll())>0 && Math.abs(pan.pose().roll())<Math.abs(rolled.roll())*.5 : "Re-grab snapped";
                 }
             }
         }
@@ -142,12 +143,31 @@ final class SkilletChecks {
         for (int fps:new int[]{30,60,144}) {
             double dt=1./fps;
             var still=new Stations.Motion(0,0,0,0,dt);
+            for (int axis=0;axis<4;axis++) {
+                double slow=pressure(fps,axis,1);
+                double fast=pressure(fps,axis,4);
+                assert Math.abs(slow-fast)<.04 : "Held pressure varied with speed: "+slow+" vs "+fast;
+            }
+            double sideReach=excursion(fps,true,null);
+            double drop=excursion(fps,false,null);
+            assert Math.abs(drop-sideReach)<1e-5 && drop>6 : "Unequal free travel";
+            var support=new View();
+            support.cos=1;
+            support.obstacle=support.pos().offset(0,-1,0);
+            double full=excursion(fps,false,support);
+            support.shape.maxY=.75;
+            double lower=excursion(fps,false,support);
+            assert full>0 && full<.9 && lower>full+2 && lower<drop : "Real underside geometry";
             for (int side:new int[]{-1,1}) {
                 for (int axis=0;axis<4;axis++) {
                     float gentle=impact(fps,side,axis,.6);
                     float fast=impact(fps,side,axis,4);
-                    assert gentle>0 && fast>gentle && fast<1 : "Impact strength for axis "+axis+" at "+fps;
+                    if (axis==3) assert gentle>0 && fast>gentle && fast<1 : "Block impact strength at "+fps;
+                    else assert gentle==0 && fast==0 : "Haptic from empty space on axis "+axis;
                 }
+                tiltedContact(fps,side,true);
+                tiltedContact(fps,side,false);
+                mixedContact(fps,side);
                 var space=new SkilletSpace();
                 var view=new View();
                 view.cos=1;
@@ -159,14 +179,14 @@ final class SkilletChecks {
                 for (int i=0;i<fps;i++) {
                     assert pan.advance(new Stations.Motion(0,side*3*dt,0,0,dt))<0;
                     Pose p=pan.pose();
-                    double inset=-(p.x()+13*Math.sin(p.yaw()))*side;
+                    double inset=arc(p)-side*p.x();
                     rebound=Math.max(rebound,inset);
                     assert side*p.x()+7*(Math.cos(p.yaw())+Math.abs(Math.sin(p.yaw())))<=8.001 : "Spring crossed wall";
                 }
-                assert rebound>.5 && rebound<=1.51 : "Missing or excessive wall rebound "+rebound;
+                assert rebound>2 && rebound<=3.01 : "Missing or excessive wall rebound "+rebound;
                 double settled=pan.pose().x();
                 for (int i=0;i<fps;i++) pan.advance(still);
-                assert Math.abs(pan.pose().x()-settled)<1e-5 && settled*side>0 : "Repeated impact at rest";
+                assert Math.abs(pan.pose().x()-settled)<1e-5 : "Repeated impact at rest";
 
                 double previous=0;
                 for (double speed:new double[]{.6,4}) {
@@ -176,20 +196,180 @@ final class SkilletChecks {
                         assert pan.advance(new Stations.Motion(0,0,-side*speed*dt,0,dt))<0;
                         peak=Math.max(peak,side*pan.pose().x());
                     }
-                    assert peak>previous+.15 && peak<=1.5 : "Roll impact did not scale with speed";
+                    assert peak>previous+.15 && peak<=2.65 : "Roll pressure did not scale with travel";
                     previous=peak;
                     for (int i=0;i<fps;i++) pan.advance(still);
-                    assert pan.pose().x()==0 : "Roll rebound did not settle";
+                    assert side*pan.pose().x()>=peak-.001 : "Lost pressure at a held roll stop";
                 }
                 pan.close();
                 pan.advance(new Stations.Motion(0,0,side*.4,0,dt));
+                for (int i=0;i<fps/5;i++) pan.advance(still);
                 assert pan.pose().x()!=0;
                 pan.returnFrame(.25);
                 pan.advance(still);
                 assert pan.pose().x()==0 : "Recoil leaked into the next grip";
             }
         }
-        System.out.println("Skillet wall recoil, roll stops, speed response and spring reset passed");
+        System.out.println("Skillet pressure, easing off, block-only impacts, held tilt and spring reset passed");
+    }
+
+    // In a single-axis push the Z coordinate still follows the 13-pixel
+    // handle arc. The rendered angles now include the separate spring turn.
+    private static double arc(Pose p) {
+        return Math.sqrt(Math.max(0,p.z()*(26-p.z())));
+    }
+
+    private static double offset(Pose p,int axis) {
+        return switch(axis) {
+            case 0 -> p.y()-.9+arc(p);
+            case 2 -> p.x();
+            default -> Math.copySign(arc(p),-p.yaw())-p.x();
+        };
+    }
+
+    private static void mixedContact(int fps,int side) throws ReflectiveOperationException {
+        var space=new SkilletSpace();
+        var view=new View();
+        view.cos=1;
+        view.obstacle=view.pos().offset(side,0,0);
+        space.refresh(view,.06);
+        var pan=new SkilletMotion(space);
+        double dt=1./fps;
+        var still=new Stations.Motion(0,0,0,0,dt);
+        for (int i=0;i<fps;i++) pan.advance(still);
+        int taps=0;
+        for (int i=0;i<fps;i++) {
+            pan.advance(new Stations.Motion(0,side*.16*dt,0,0,dt));
+            if (pan.impactStrength()>0) taps++;
+        }
+        Pose start=pan.pose();
+        for (int i=0;i<fps;i++) {
+            pan.advance(new Stations.Motion(-.15*dt,side*.32*dt,-side*.12*dt,0,dt));
+            if (pan.impactStrength()>0) taps++;
+            Pose p=pan.pose();
+            assert space.sweep(p,p).normal()==0 : "Twist clipped through wall";
+        }
+        Pose end=pan.pose();
+        assert end.pitch()>.22 && end.roll()*side>.18 : "Blocked yaw froze pitch or roll: "+end;
+        assert (start.yaw()-end.yaw())*side>.025 : "Yaw stopped under pressure";
+        assert taps==1 : "Sliding along one wall repeated the tap";
+    }
+
+    private static double pressure(int fps,int axis,int speed) throws ReflectiveOperationException {
+        var space=new SkilletSpace();
+        var view=new View();
+        view.cos=1;
+        if (axis==3) {
+            view.obstacle=view.pos().offset(1,0,0);
+            space.refresh(view,.06);
+        }
+        var pan=new SkilletMotion(space);
+        double dt=1./fps;
+        var still=new Stations.Motion(0,0,0,0,dt);
+        for (int i=0;i<fps;i++) pan.advance(still);
+        int taps=0;
+        double light=0,deep=0,lightTurn=0,deepTurn=0;
+        double limit=axis==3 ? .05 : axis==2 ? .48 : .52;
+        for (double turn:new double[]{limit+.045,.22,-.095}) {
+            int frames=Math.max(1,(int)Math.ceil(fps*Math.abs(turn)/speed));
+            double step=turn/frames/1.7;
+            var move=new Stations.Motion(axis==0?step:0,axis==1||axis==3?step:0,axis==2?-step:0,0,dt);
+            for (int i=0;i<frames+fps;i++) {
+                pan.advance(i<frames?move:still);
+                if (pan.impactStrength()>0) taps++;
+                assert space.sweep(pan.pose(),pan.pose()).normal()==0 : "Pressure clipped the pan";
+            }
+            double held=offset(pan.pose(),axis);
+            double angle=switch(axis) {
+                case 0 -> -pan.pose().pitch();
+                case 2 -> pan.pose().roll();
+                default -> -pan.pose().yaw();
+            };
+            if (turn<0) {
+                assert held>light+.1 && held<deep-.3 : "Expected partial relief "+axis+" "+held;
+                assert angle<deepTurn-.03 : "Rotation did not reverse";
+            }
+            else if (light==0) {
+                light=held;
+                lightTurn=angle;
+                assert angle>limit+.005 : "Rotation froze at the stop";
+                assert light>.1 && light<.4 : "Gentle pressure "+light;
+            } else {
+                deep=held;
+                deepTurn=angle;
+                assert angle>lightTurn+.04 && angle<limit+.17 : "Expected more tilt under pressure";
+                assert deep>light+.8 : "Extra rotation ignored at "+axis;
+                Pose loaded=pan.pose();
+                for (int i=0;i<fps;i++) pan.advance(still);
+                assert Math.abs(offset(pan.pose(),axis)-deep)<.001 : "Held pressure drifted";
+                assert loaded.equals(pan.pose()) : "Held rotation drifted";
+            }
+        }
+        assert taps==(axis==3?1:0) : "Repeated or invisible contact "+taps;
+        if (axis==3) {
+            view.obstacle=null;
+            space.refresh(view,.06);
+            for (int i=0;i<fps;i++) pan.advance(still);
+            assert Math.abs(offset(pan.pose(),axis))<.001 : "Pressure remained after block removal";
+        }
+        return deep;
+    }
+
+    // Measure the displayed reversal after contact, not merely an internal
+    // offset that could disappear in the grip's forward motion.
+    private static double excursion(int fps,boolean horizontal,View support) throws ReflectiveOperationException {
+        var space=new SkilletSpace();
+        if (support!=null) space.refresh(support,.06);
+        var pan=new SkilletMotion(space);
+        double dt=1./fps;
+        var still=new Stations.Motion(0,0,0,0,dt);
+        var swing=new Stations.Motion(horizontal?0:2*dt,horizontal?2*dt:0,0,0,dt);
+        for(int i=0;i<fps;i++) pan.advance(still);
+        int hits=0;
+        double peak=0,bounce=0,travel=0;
+        for(int i=0;i<2*fps;i++) {
+            pan.advance(i<fps?swing:still);
+            if (pan.impactStrength()>0) hits++;
+            Pose p=pan.pose();
+            travel=horizontal?p.x():.9-p.y();
+            peak=Math.max(peak,travel);
+            bounce=Math.max(bounce,peak-travel);
+            if (support!=null)
+                assert p.y()-7*Math.abs(Math.sin(p.pitch()))>=(support.shape.maxY-1)*16-1e-6 : "Rim crossed support";
+        }
+        assert hits==(support==null?0:1) : "Contact count "+hits;
+        assert bounce>.63 && bounce<=3.01 : "Visible rebound "+bounce+" at "+fps;
+        // Compare the underlying grip travel separately from the held deflection.
+        return travel+offset(pan.pose(),horizontal?1:0);
+    }
+
+    private static void tiltedContact(int fps,int side,boolean wall) throws ReflectiveOperationException {
+        var space=new SkilletSpace();
+        if (wall) {
+            var view=new View();
+            view.cos=1;
+            view.obstacle=view.pos().offset(side,0,0);
+            space.refresh(view,.06);
+        }
+        var pan=new SkilletMotion(space);
+        double dt=1./fps;
+        var still=new Stations.Motion(0,0,0,0,dt);
+        pan.advance(new Stations.Motion(-.18,0,.04*side,-1,dt));
+        for(int i=0;i<fps;i++) pan.advance(still);
+        Pose raised=pan.pose();
+        int taps=0;
+        for(int i=0;i<2*fps;i++) {
+            pan.advance(i<fps ? new Stations.Motion(0,side*2*dt,0,0,dt) : still);
+            if (pan.impactStrength()>0) taps++;
+            Pose p=pan.pose();
+            assert Math.abs(p.pitch()-raised.pitch())<1e-7 : "Side contact lowered nose";
+            assert Math.abs(p.roll()-raised.roll())<1e-7 : "Side contact levelled rim";
+            assert Math.abs(p.y()-raised.y())<1e-7 : "Side contact lowered pan";
+        }
+        assert taps==(wall ? 1 : 0) : "Unexpected taps while tilted: "+taps;
+        double yaw=pan.pose().yaw();
+        pan.advance(new Stations.Motion(0,-side*.012,0,0,dt));
+        assert (pan.pose().yaw()-yaw)*side>0 : "Had to unwind blocked yaw";
     }
 
     private static float impact(int fps,int side,int axis,double speed) throws ReflectiveOperationException {

@@ -6,8 +6,8 @@
 
 Walk from wool onto gravel and feel the change in the grips. Mine stone with your fist, then switch to a pickaxe and feel R2 ease up. Controlify Senses uses the sounds Minecraft actually plays, so a resource pack can change how a block feels.
 
-> **Beta · Windows x64 · USB and Bluetooth**<br>
-> Download **0.5.6-beta** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.6-beta/controlify-senses-0.5.6-beta-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.6-beta/controlify-senses-0.5.6-beta-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
+> **Windows x64 · USB and Bluetooth**<br>
+> Download **0.5.7** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.7/controlify-senses-0.5.7-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.7/controlify-senses-0.5.7-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
 
 For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remove any separate Controlify 4.1 jar and use the bundled version. [Installation guide](GUIDE.md#install) · [All releases](https://github.com/Migokc/Controlify-Senses/releases)
 
@@ -18,9 +18,9 @@ For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remo
 | Feature | In Minecraft |
 | --- | --- |
 | HD haptics | Feel individual footsteps, mining hits, damage, swimming strokes, thrown items and ender pearl arrivals. Elytra wind builds with speed. Blasts and thunder fade with distance. |
-| Adaptive triggers | Mining resistance starts when you break a block and accounts for your tool. Shields pre-load when blocking is available. Ranged weapons respond during use. |
+| Adaptive triggers | Melee weapons give each swing weight in air, against blocks and in combat. Mining follows break time. Shields pre-load when blocking is available. Ranged weapons respond during use. |
 | Controller speaker | Hear player sounds such as taking damage, landing and equipping armor. Music stays on your usual audio device. |
-| Lightbar and player LEDs | Follow health while playing, switch to gray in inventory or pulsing amber at a furnace, and darken the lightbar on pause. Set the player LEDs separately. |
+| Lightbar and player LEDs | [Context lighting](GUIDE.md#context-lighting) follows health, furnace fuel, brewing progress and liquid colors. Pause fades the lightbar to black over half a second. Set the player LEDs separately. |
 | Touchpad | Point anywhere on the pad to reach the corresponding spot on the screen. Touch works even in menus where Controlify's virtual mouse is disabled. The fading cursor trail is optional. |
 
 [Controlify](https://github.com/isXander/Controlify) handles buttons, movement and menus. Senses adds its settings under **Controlify → Advanced → Senses**. Try **Speaker & grip test** or **Preview lights** before entering a world.
@@ -68,13 +68,15 @@ All controller feedback works with a client-only installation. **Analog bow draw
 
 On a dedicated server, install the matching loader's jar from the build's `server/` folder. Players without Senses can still join. The server needs no controller, Controlify or YACL.
 
-Hold L2 halfway to cap a shot at 50% power. Squeezing fully still takes the usual 20 ticks to reach full power. Servers without Senses use vanilla bow behavior. To disable analog draw on a Senses server, set `analogBow=false` in `config/controlify-senses-server.properties` and restart.
+Hold L2 halfway to cap a shot at 50% power. Release quickly to shoot or ease off slowly to cancel. Squeezing fully still takes the usual 20 ticks to reach full power. Servers without Senses use vanilla bow behavior. To disable analog draw on a Senses server, set `analogBow=false` in `config/controlify-senses-server.properties` and restart.
 
 ## Optional integrations
 
 - [Presence Footsteps](https://modrinth.com/mod/presence-footsteps-forge) supplies extra footstep sounds for the grips.
 - [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) supplies room and filtering data for an approximation of the game's reverb.
-- [Diegesis](https://modrinth.com/mod/pyljrXOa) stations support the virtual cursor and grip feedback in Hands-On Delight, Vanilla, Furniture, Let's Do and [Fishing](https://www.curseforge.com/minecraft/mc-mods/hands-on-fishing). In Hands-On Delight, use motion to [toss food in the skillet](GUIDE.md#hands-on-delight-skillet), stir with roll and pitch or perform [board gestures](GUIDE.md#hands-on-delight-board-gestures) as soon as a tool appears. Aim with the stick or touchpad. With Fishing, feel nibbles and fish runs through the grips and line tension while reeling. [Station setup and dependencies](GUIDE.md#hands-on-mods-and-diegesis)
+- [Diegesis stations](GUIDE.md#hands-on-mods-and-diegesis) support the virtual cursor and grip feedback in Hands-On Delight, Vanilla, Furniture and Let's Do. Use motion to [toss food in the skillet](GUIDE.md#hands-on-delight-skillet), stir with roll and pitch or perform [board gestures](GUIDE.md#hands-on-delight-board-gestures). [Extra stations](GUIDE.md#extra-stations-and-world-interactions) add rolling pins, a dough cutter and a cocktail shaker.
+- [Hands-On Fishing](GUIDE.md#hands-on-fishing) lets you hold L2 and flick the controller to cast. Feel nibbles and fish runs through the grips and line tension while reeling.
+- [Hands-On Alchemy](GUIDE.md#hands-on-alchemy) adds a Diegesis interface to the Alchemist Cauldron from Iron's Spells 'n Spellbooks. Grab the rod to stir with roll and pitch, feel the rod move through the liquid and see the brew color on the lightbar.
 
 Install these mods separately on compatible versions.
 

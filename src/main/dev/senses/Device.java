@@ -12,6 +12,9 @@ final class Device implements AutoCloseable {
         byte SDL_InitSubSystem(int flags);
         void SDL_QuitSubSystem(int flags);
         void SDL_UpdateGamepads();
+        byte SDL_GamepadSensorEnabled(Pointer pad,int type);
+        byte SDL_SetGamepadSensorEnabled(Pointer pad,int type,byte enabled);
+        byte SDL_GetGamepadSensorData(Pointer pad,int type,float[] data,int count);
         Pointer SDL_GetGamepads(int[] count);
         short SDL_GetGamepadVendorForID(int id);
         short SDL_GetGamepadProductForID(int id);
@@ -251,6 +254,13 @@ final class Device implements AutoCloseable {
         return pad!=null;
     }
 
+    private final Lights.Transition lightbar=new Lights.Transition();
+    private void lights(byte[] report,float damage,Lights.Context scene) {
+        long now=System.nanoTime()/1_000_000;
+        Lights.apply(report,config,health,damage,now,scene);
+        lightbar.apply(report,config.mode,scene,damage,now);
+    }
+
     void menu(Lights.Context screen, boolean station) {
         if (!poll(true)) return;
         // Stop the game audio, free both triggers and restore the headset on entry.
@@ -269,7 +279,7 @@ final class Device implements AutoCloseable {
             master=1;
             if (wirelessReady()) wireless.update(config,1);
         }
-        Lights.apply(report,config,health,0,System.nanoTime()/1_000_000,screen);
+        lights(report,0,screen);
         send(report);
     }
 
@@ -290,7 +300,7 @@ final class Device implements AutoCloseable {
         // Reassert the motor power and haptic filter without touching mic mute or emulated rumble.
         if (bt && config.haptics>0) report[1]|=0x60;
         if (!config.triggers) report[0] &= ~0x0c;
-        Lights.apply(report,config,health,hurt,System.nanoTime()/1_000_000);
+        lights(report,hurt,Lights.Context.PLAY);
         if (!send(report)) return false;
         routed = speaker;
         if (bt) wireless.update(config,master);
@@ -327,6 +337,7 @@ final class Device implements AutoCloseable {
 
     private void release() {
         startup.restart();
+        lightbar.reset();
         pauseAudio();
         if (last != null && pad != null) {
             byte[] reset = Effects.FREE.report(false, false, routed);
@@ -338,7 +349,19 @@ final class Device implements AutoCloseable {
         routed = false;
     }
 
+    private CastSampler sampler;
+    CastSampler startCast(float sensitivity) {
+        stopCast();
+        return sampler=pad==null?null:CastSampler.open(sdl,pad,config.swap?5:4,sensitivity);
+    }
+
+    void stopCast() {
+        if (sampler!=null) sampler.close();
+        sampler=null;
+    }
+
     private void disconnect() {
+        stopCast();
         release();
         running = false;
         if (writer != null) {

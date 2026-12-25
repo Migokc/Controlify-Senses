@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
 CACHE = Path('.work')
 OUT = Path('dist')
-VERSION = '0.5.6-beta'
+VERSION = '0.5.7'
 PROJECT_NOTICES = ('META-INF/NOTICE.md', 'META-INF/LGPL-3.0.txt', 'META-INF/GPL-3.0.txt')
 INPUTS = {
     'opus.zip': ('https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl-opus/3.4.3/lwjgl-opus-3.4.3-natives-windows.jar', 'fc0e9d025c768912326799f0c3735cfd17ee0626507dbbb0e72bb6131e2baecc'),
@@ -46,7 +46,7 @@ def compile_java(folder, sources, cp):
     component = Path(folder) / 'Component.java'
     component.write_text('package net.minecraft.network.chat; public interface Component {}')
     stubs = [component]
-    for package, name, kind in [('com.pockyl.diegesis.api.client','StationView','interface'),
+    for package, name, kind in [('net.minecraft.nbt','CompoundTag','class'),
                                 ('com.pockyl.handson_delight.client','ToolStroke','enum'),
                                 ('net.minecraft.client.resources.sounds','SoundInstance','interface'),
                                 ('net.minecraft.world.item','Item','class'),
@@ -56,6 +56,24 @@ def compile_java(folder, sources, cp):
                                 ('net.neoforged.bus.api','IEventBus','interface')]:
         stub = Path(folder) / (name+'.java')
         stub.write_text(f'package {package}; public {kind} {name} {{}}')
+        stubs.append(stub)
+    for package, name, body in [
+        ('org.joml','Vector3f','class Vector3f { public float x,y,z; public Vector3f(float x,float y,float z) {} }'),
+        ('com.pockyl.diegesis.api.client','StationView','''interface StationView {
+            java.util.Optional<org.joml.Vector3f> cursorOn(float y);
+            void sendAction(String action,net.minecraft.nbt.CompoundTag data);
+        }'''),
+        ('com.pockyl.handson_letsdo.station','Swings','''final class Swings {
+            public native boolean report(float x,float y); public native void reset();
+        }''')]:
+        stub = Path(folder) / (name+'.java')
+        stub.write_text(f'package {package}; public {body}')
+        stubs.append(stub)
+    # Optional Alchemy classes are present only when its cauldron mixin applies.
+    for name, methods in [('Stir', 'public native float tipX(); public native float tipZ(); public native void hold(boolean on, float x, float z, boolean known);'),
+                          ('Juice', 'public native int shownColor();')]:
+        stub = Path(folder) / (name+'.java')
+        stub.write_text(f'package dev.vitral.diegesiscauldron.client; public final class {name} {{{methods}}}')
         stubs.append(stub)
     subprocess.run(['javac', '--release', '17', '-proc:none', '-encoding', 'UTF-8',
                     '-classpath', cp, '-d', folder, *stubs, *sources], check=True)
@@ -81,7 +99,9 @@ def build(loader, cp):
         with ZipFile(jar, 'w', ZIP_DEFLATED) as z, ZipFile(CACHE/'sdl.zip') as runtime:
             z.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\n' +
                        ('' if neo else 'MixinConfigs: senses.mixins.json\r\n') + '\r\n')
-            for f in sorted((temp/'dev').rglob('*.class')):
+            # Compile-only station APIs can also live under dev/. Never ship
+            # their classes alongside the actual optional mod.
+            for f in sorted((temp/'dev'/'senses').rglob('*.class')):
                 z.write(f, f.relative_to(temp))
             z.writestr('dev/senses/SDL3.dll', runtime.read('SDL3.dll'))
             z.writestr('META-INF/SDL-LICENSE.txt', runtime.read('LICENSE.txt'))

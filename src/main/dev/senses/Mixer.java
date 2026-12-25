@@ -164,11 +164,47 @@ final class Mixer {
     private float stirLevel, brown, stirEnvelope;
     private long stirUntil;
     private int noise=1234567;
+    private float randomGrip() {
+        noise ^= noise<<13; noise ^= noise>>>17; noise ^= noise<<5;
+        return noise/(float)Integer.MAX_VALUE;
+    }
     public synchronized void stir(float moved,float dt) {
         if (!(dt>0) || !Float.isFinite(dt) || !Float.isFinite(moved)) return;
         // Match PotBehavior's normalized swirl after the ladle has followed the input.
-        stirLevel=Math.max(0,Math.min(1,moved/dt/7f));
+        texture(moved/dt/7f);
+    }
+    synchronized void texture(float level) {
+        stirLevel=Float.isFinite(level)?Math.max(0,Math.min(1,level)):0;
         stirUntil=System.nanoTime()+120_000_000L;
+    }
+
+    // Two uneven bursts as the contents hit the end of the shaker and settle.
+    synchronized void rattle() {
+        short[] samples=new short[86*MS];
+        float grit=0;
+        for (int i=0;i<samples.length;i++) {
+            double ms=(double)i/MS;
+            double envelope=Math.exp(-ms/16)+(ms>=33?.65*Math.exp(-(ms-33)/13):0);
+            grit=.94f*grit+.29f*randomGrip();
+            samples[i]=(short)(13000*grit*envelope);
+        }
+        Track t=new Track();
+        t.add(new Pcm(samples,RATE));
+        start(t,Route.STATION);
+    }
+
+    // Hands-On Delight draws the axe down the bark from 70 to 270 ms.
+    private static final int MS=RATE/1000;
+    private static final int SCRAPE=200*MS;
+    private int stripFrame=SCRAPE;
+    private float white;
+    synchronized void strip() {
+        stripFrame=-70*MS;
+    }
+    synchronized void endTools() {
+        stripFrame=SCRAPE;
+        stirLevel=stirEnvelope=brown=white=0;
+        stirUntil=0;
     }
     private float wind, speed;
     private double phase, flutter;
@@ -212,7 +248,8 @@ final class Mixer {
     synchronized void clear() {
         voices.clear();
         impact=IMPACT.length;
-        speed=wind=stirLevel=stirEnvelope=brown=0;
+        speed=wind=0;
+        endTools();
         landing=LANDING.length;
         airborne=false;
     }
@@ -246,13 +283,22 @@ final class Mixer {
             sum[i+2]+=hit;
             sum[i+3]+=hit;
         }
-        // Continuous phase and a short envelope keep the air rush smooth across game ticks.
+        for (int i=0;i<sum.length && stripFrame<SCRAPE;i+=4) {
+            int t=stripFrame++;
+            if (t<0) continue;
+            // White samples at the controller's haptic rate. Keep the
+            // texture continuous across USB and Bluetooth packet boundaries.
+            if (t%(RATE/3000)==0) white=randomGrip();
+            float edge=Math.min(1,Math.min(t,SCRAPE-1-t)/(3f*MS));
+            float scrape=white*edge*config.stations*config.haptics;
+            sum[i+2]+=scrape;
+            sum[i+3]+=scrape;
+        }
         float stirTarget=System.nanoTime()<stirUntil ? stirLevel : 0;
         if (stirTarget>0 || stirEnvelope>.0001f) {
             for (int i=0;i<sum.length;i+=4) {
-                noise ^= noise<<13; noise ^= noise>>>17; noise ^= noise<<5;
                 // Leaky integration gives brown noise without accumulating a DC offset.
-                brown=.993f*brown+.09f*(noise/(float)Integer.MAX_VALUE);
+                brown=.993f*brown+.09f*randomGrip();
                 stirEnvelope+=(stirTarget-stirEnvelope)*.002f;
                 float grip=brown*stirEnvelope*config.stations*config.haptics;
                 sum[i+2]+=grip; sum[i+3]+=grip;

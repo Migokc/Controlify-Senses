@@ -22,6 +22,7 @@ public final class Stations {
             if (stationScreen!=null) {
                 airbornePan=null;
                 Client.MIXER.endSkillet();
+                Client.MIXER.endTools();
             }
         }
         stationScreen=current;
@@ -164,19 +165,82 @@ public final class Stations {
         if (hand && windowActive && inStation()) Client.MIXER.stir(moved,dt);
     }
 
-    private static final java.util.Map<Object,Object> stationSounds=
+    public static void strip(Object station) {
+        if (localStation(station) && Client.CONFIG.stations>0 && Client.CONFIG.haptics>0)
+            Client.MIXER.strip();
+    }
+
+    public static boolean localStation(Object station) {
+        if (!windowActive || !inStation() || stationScreen!=screen(minecraft)) return false;
+        try { return (boolean)call(station,"isFocused"); }
+        catch (ReflectiveOperationException | RuntimeException | LinkageError e) { return false; }
+    }
+
+    public static void contact(Object view,int hz,int ms) {
+        if (localStation(view)) Client.MIXER.tone(hz,ms,Mixer.Route.STATION);
+    }
+    public static void rolling(Object view,float progress,float dt) {
+        if (progress>0 && dt>0 && localStation(view))
+            Client.MIXER.texture(Math.min(.68f,progress/dt*.58f));
+    }
+    public static void stream(Object view,float fraction) {
+        if (localStation(view)) Client.MIXER.texture(.44f*(float)Math.sin(Math.PI*fraction));
+    }
+    public static void shake(Object view) {
+        if (localStation(view)) Client.MIXER.rattle();
+    }
+
+    private static boolean inWorld() {
+        return minecraft!=null && windowActive && Client.controllerActive() && screen(minecraft)==null;
+    }
+    static float strokeLevel(float strokes,float contact) {
+        if (!(strokes>=0 && contact>0)) return 0;
+        double phase=strokes-Math.floor(strokes);
+        return phase>=.6 ? 0 : (float)(.32*contact*Math.sin(Math.PI*phase/.6));
+    }
+    public static void pet(float strokes,float contact) {
+        if (inWorld()) Client.MIXER.texture(strokeLevel(strokes,contact));
+    }
+    static Cue handCue(String clip) {
+        if (clip.endsWith("frame_turn")) return new Cue(194,31);
+        if (clip.endsWith("frame_put")) return new Cue(122,59);
+        if (clip.endsWith("stand_take")) return new Cue(156,56);
+        if (clip.endsWith("stand_put")) return new Cue(88,93);
+        return null;
+    }
+    // Attach to the animation's contact marker, including when playback is delayed.
+    public static void touch(Object motion) {
+        if (!inWorld()) return;
+        try {
+            Object player=call(motion,"player");
+            if (player!=field(minecraft,"player/f_91074_")) return;
+            Cue cue=handCue(call(motion,"clip").toString());
+            if (cue!=null) call(motion,"on","touch",(Runnable)()-> {
+                if (!inWorld()) return;
+                try {
+                    if (player==field(minecraft,"player/f_91074_"))
+                        Client.MIXER.tone(cue.hz(),cue.ms(),Mixer.Route.STATION);
+                } catch (ReflectiveOperationException e) { inputProblem(e); }
+            });
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { inputProblem(e); }
+    }
+
+    private record Source(Object screen,boolean alchemy) {}
+    private static final java.util.Map<Object,Source> stationSounds=
             java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
     private static volatile Object stationScreen;
+    private static boolean alchemy(Object station) {
+        try { return MenuLights.stationId(station).equals("alchemist_cauldron"); }
+        catch (ReflectiveOperationException | RuntimeException | LinkageError e) { return false; }
+    }
     public static void markSound(Object station,Object sound) {
-        try {
-            if (stationScreen!=null && inStation() && (boolean)call(station,"isFocused"))
-                stationSounds.put(sound,stationScreen);
-        } catch (ReflectiveOperationException ignored) {}
+        if (localStation(station)) stationSounds.put(sound,new Source(stationScreen,alchemy(station)));
     }
     static boolean listening() { return stationScreen!=null; }
     static Mixer.Route stationRoute(Object sound,String id) {
-        Object from=stationSounds.remove(sound);
-        if (from==null || from!=stationScreen) return Mixer.Route.IGNORE;
+        Source from=stationSounds.remove(sound);
+        if (from==null || from.screen()!=stationScreen) return Mixer.Route.IGNORE;
+        if (from.alchemy() && AlchemyRod.sound(id)) return Mixer.Route.STATION;
         return switch(id) {
             case "farmersdelight:block.cutting_board.knife_cut" -> Mixer.Route.STATION;
             case "farmersdelight:block.skillet.sizzle" -> Mixer.Route.SIZZLE;
@@ -250,6 +314,9 @@ public final class Stations {
                 case "install" -> new Cue(157,62);
                 case "dye" -> new Cue(91,50);
                 case "crank" -> new Cue(112,62);
+                case "pan" -> new Cue(102,94);
+                case "back" -> new Cue(152,39);
+                case "roll" -> new Cue(84,68);
                 case "press" -> new Cue(64,135);
                 case "pour","draw","draw_back","fill","scoop","water" -> new Cue(86,90);
                 case "lid","door","doors","open","rack","tap" -> new Cue(138,65);
@@ -285,6 +352,8 @@ public final class Stations {
                 case "Sound" -> call(action,"getLocation/m_11660_/location").toString();
                 default -> "";
             };
+            // Alchemy uses the original sound clip, including page turns.
+            if (type.equals("Sound") && AlchemyRod.sound(id) && alchemy(station)) return;
             Cue cue=cue(type,id);
             long now=System.nanoTime();
             if (cue==null || now<nextCue) return;

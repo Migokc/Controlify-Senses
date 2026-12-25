@@ -23,6 +23,11 @@ public final class ShieldChecks {
     public Object getEntity(){return new Trader();}
     public static class World {
         Object block=new Object();
+        Object available;
+        public Object getToolModifiedState(Object context,Object action,boolean simulate) {
+            assert simulate;
+            return action==available ? this : null;
+        }
         public World getBlockState(Object pos){return this;}
         public Object getBlock(){return block;}
     }
@@ -37,8 +42,14 @@ public final class ShieldChecks {
     public boolean isOnCooldown(Stack item){return cooldown;}
     public Stack getOffhandItem(){return new Stack("shield");}
     public boolean canEat(boolean always){return hungry || always;}
-    static void run(){
+    static void run() throws ReflectiveOperationException {
         ShieldChecks game=new ShieldChecks();
+        Object[] actions={"strip","scrape","unwax"};
+        assert !Shield.transforms(game.level,game,actions);
+        for (Object action:actions) {
+            game.level.available=action;
+            assert Shield.transforms(game.level,game,actions);
+        }
         Stack bread=new Stack("bread"),empty=new Stack("air");
         assert Shield.ready(game,game,bread,"bread");
         assert !Shield.ready(game,game,new Stack("golden_apple"),"golden_apple");
@@ -47,6 +58,7 @@ public final class ShieldChecks {
         assert !Shield.ready(game,game,bread,"bread");
         assert Shield.ready(game,game,empty,"air");
         game.level.block=new Chest();
+        assert !Shield.ready(game,game,new Stack("iron_axe"),"iron_axe");
         assert !Shield.ready(game,game,empty,"air");
         game.sneak=true;
         assert Shield.ready(game,game,empty,"air");
@@ -54,6 +66,7 @@ public final class ShieldChecks {
         game.type=Hit.ENTITY;
         assert !Shield.ready(game,game,empty,"air");
         game.type=Hit.MISS;
+        assert Shield.ready(game,game,new Stack("iron_axe"),"iron_axe");
         assert Shield.ready(game,game,empty,"air");
         game.cooldown=true;
         assert !Shield.ready(game,game,empty,"air");

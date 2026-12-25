@@ -14,12 +14,21 @@ import net.minecraft.world.item.Item;
 abstract class BoardMixin {
     @Shadow private float chopAge;
     @Shadow private float strokeAge;
+    @Shadow private int strokeMark;
     @Shadow private Item knife;
     @Shadow private Item shownTool;
     @Shadow private ToolStroke stroke;
     @Shadow private void chop(StationView view) { throw new AssertionError(); }
     @Unique private final BoardMotion senses$motion=new BoardMotion();
     @Unique private Item senses$visible;
+
+    // The board assigns strokeMark only when it starts a real tool animation.
+    // Ignore misses, hidden tools and clicks during an existing stroke.
+    @Inject(method="startStroke",at=@At(value="FIELD",opcode=181,shift=At.Shift.AFTER,
+        target="Lcom/pockyl/handson_delight/client/BoardBehavior;strokeMark:I"),require=0)
+    private void senses$bark(StationView view,java.util.Optional<?> over,CallbackInfo ci) {
+        if (strokeMark>=0 && stroke.name().equals("STRIP")) Stations.strip(view);
+    }
 
     // Only intercept tool strokes. Keep the native handlers for placing, taking and assembling.
     @Redirect(method={"onEvent","onItemClick"},at=@At(value="INVOKE",

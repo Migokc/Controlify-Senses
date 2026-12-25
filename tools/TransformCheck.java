@@ -83,12 +83,18 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
         MixinEnvironment.getDefaultEnvironment().setSide(MixinEnvironment.Side.CLIENT);
         Mixins.addConfiguration("senses.mixins.json");
         var service = (TransformCheck)MixinService.getService();
+        if (service.getResourceAsStream("diegesis_cauldron.mixins.json")!=null)
+            Mixins.addConfiguration("diegesis_cauldron.mixins.json");
         var transformer = service.getInternal(IMixinTransformerFactory.class).createTransformer();
         String api = args[0].equals("forge") ? "net.minecraftforge" : "net.neoforged.neoforge";
         String events = api + ".client.event.sound.";
         var targets = new LinkedHashMap<String,Integer>();
-        targets.put("net.minecraft.client.Minecraft",3);
+        targets.put("net.minecraft.client.Minecraft",5);
         targets.put("net.minecraft.world.item.BowItem",1);
+        for (String renderer:List.of("ItemInHandRenderer","FirstPersonHandsAndItemsRenderer")) {
+            String path="net.minecraft.client.renderer."+renderer;
+            if (service.getResourceAsStream(path.replace('.','/')+".class")!=null) targets.put(path,1);
+        }
         targets.put("net.minecraft.client.multiplayer.MultiPlayerGameMode",6);
         targets.put("net.minecraft.client.resources.sounds.EntityBoundSoundInstance",1);
         targets.put("net.minecraft.world.entity.LivingEntity",1);
@@ -105,6 +111,8 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
             targets.put("com.pockyl.diegesis.impl.client.menu.MenuSession",1);
             targets.put("com.pockyl.diegesis.impl.client.focus.FocusInput",3);
         }
+        if (service.getResourceAsStream("dev/vitral/diegesiscauldron/client/CauldronBehavior.class")!=null)
+            targets.put("dev.vitral.diegesiscauldron.client.CauldronBehavior",3);
         if (service.getResourceAsStream("com/pockyl/handson_fishing/client/tackle/WaterCues.class")!=null)
             targets.put("com.pockyl.handson_fishing.client.tackle.WaterCues",1);
         if (service.getResourceAsStream("com/pockyl/handson_delight/client/BoardBehavior.class")!=null) {
@@ -112,11 +120,29 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
             targets.put("com.pockyl.handson_delight.client.PotBehavior",4);
             targets.put("com.pockyl.handson_delight.client.SkilletBehavior",6);
         }
+        if (service.getResourceAsStream("com/pockyl/handson_fishing/client/rod/CastMotion.class")!=null)
+            targets.put("com.pockyl.handson_fishing.client.rod.CastMotion",2);
+        for (var hook:Map.of(
+                "diegesis.impl.client.focus.HotbarLayout",2,
+                "handson_delight.client.BowlBehavior",3,
+                "handson_delight.client.BakingMatBehavior",5,
+                "handson_delight.client.DoughShapingBehavior",6,
+                "handson_delight.client.EdVatBehavior",2,
+                "handson_delight.client.MeltingPotBehavior",2,
+                "handson_delight.client.KitchenMotions$Dip",1,
+                "handson_letsdo.client.PalmBarBehavior",4,
+                "handson_vanilla.client.hands.FrameHands",1,
+                "handson_vanilla.client.petting.PetGesture",1).entrySet()) {
+            String name="com.pockyl."+hook.getKey();
+            if (service.getResourceAsStream(name.replace('.','/')+".class")!=null)
+                targets.put(name,hook.getValue());
+        }
         String base="dev.isxander.controlify.";
         for (String prefix: List.of("", "impl.")) {
             String factory=base+prefix+"gui.screen.ControllerConfigScreenFactory";
             if (service.getResourceAsStream(factory.replace('.','/')+".class")!=null) {
                 targets.put(factory,1);
+                targets.put(base+(prefix.isEmpty()?"ingame.InGameInputHandler":"impl.ingame.look.GyroLook"),1);
                 if (prefix.isEmpty()) targets.put(base+"virtualmouse.VirtualMouseHandler",4);
                 else {
                     targets.put(base+"impl.screenop.VirtualMouseState",2);
@@ -136,7 +162,28 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
             for (MethodNode m : node.methods) for (AbstractInsnNode insn : m.instructions)
                 if (insn instanceof MethodInsnNode call && call.name.contains("senses$")) calls++;
             if (calls < entry.getValue()) throw new AssertionError(name+" injections: "+calls);
+            if (name.endsWith(".HotbarLayout")) {
+                for (MethodNode method:node.methods) {
+                    if (method.name.equals("update") && method.desc.endsWith("IZ)V")
+                            && java.util.Arrays.stream(method.instructions.toArray()).noneMatch(
+                            i->i instanceof MethodInsnNode c && c.name.contains("senses$update")))
+                        throw new AssertionError("Missing Alchemy inventory refresh");
+                }
+            }
             if (name.endsWith(".VirtualMouseHandler")) verifyMouse(node);
+            if (name.endsWith(".CauldronBehavior")) {
+                if (!node.interfaces.contains("dev/senses/AlchemyRod$Liquid"))
+                    throw new AssertionError("Alchemy color hook missing");
+                MethodNode frame=node.methods.stream().filter(m -> m.name.equals("frame0")).findFirst().orElseThrow();
+                List<String> hooks=new ArrayList<>();
+                for (var insn:frame.instructions) if (insn instanceof MethodInsnNode c) {
+                    if (c.name.contains("senses$steer")) hooks.add("gyro");
+                    if (c.name.equals("juice")) hooks.add("simulate");
+                    if (c.name.contains("senses$swirl")) hooks.add("feedback");
+                }
+                if (!hooks.equals(List.of("gyro","simulate","feedback")))
+                    throw new AssertionError("Incorrect cauldron hook order "+hooks);
+            }
             if (name.endsWith(".SkilletBehavior")) {
                 for (var hook : Map.of("toss","takeoff","lambda$tossed$38","impact","frame","swing","onClose","closePan").entrySet()) {
                     if (node.methods.stream().filter(m -> m.name.equals(hook.getKey()))
@@ -179,8 +226,9 @@ public class TransformCheck extends MixinServiceAbstract implements IClassProvid
                         .flatMap(m -> Arrays.stream(m.instructions.toArray()))
                         .noneMatch(i -> i instanceof MethodInsnNode c && c.name.equals("chop")))
                     throw new AssertionError("Gyro stroke no longer calls chop");
-                for (String hook : List.of("begin","knifeHeight","toolHeight","cut","drop")) {
+                for (String hook : List.of("begin","knifeHeight","toolHeight","cut","drop","bark")) {
                     String target=switch(hook) {
+                        case "bark" -> "startStroke";
                         case "toolHeight" -> "moveTool";
                         case "drop" -> "onClose";
                         default -> "moveKnife";

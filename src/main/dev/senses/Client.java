@@ -12,6 +12,7 @@ public final class Client {
     static volatile State state = IDLE;
     private static volatile ControllerInput input=ControllerInput.OTHER;
     static boolean controllerActive() { return input==ControllerInput.ACTIVE; }
+    static Device castDevice() { return disabled?null:device; }
     public static boolean keyboardOnly() { return input==ControllerInput.KEYBOARD; }
     private static Device device;
     private static boolean disabled;
@@ -102,7 +103,10 @@ public final class Client {
             input=ControllerInput.read(input,focused);
             boolean active=focused && controllerActive();
             Stations.observe(mc,active);
-            if (!active || Stations.screen(mc)!=null || field(mc,"player/f_91074_")==null) BowInput.clear();
+            if (!active || Stations.screen(mc)!=null || field(mc,"player/f_91074_")==null) {
+                BowInput.clear();
+                GyroCast.reset();
+            }
             if (device!=null) device.hdFocus(focused,active);
             Object player = field(mc,"player/f_91074_");
             Object world = field(mc,"level/f_91073_");
@@ -138,6 +142,7 @@ public final class Client {
                 SOUNDS.reset();
                 FISHING.reset();
                 previousUseTicks = 0;
+                GyroCast.reset();
                 damage.reset();
                 PEARLS.reset();
                 Object screen = active ? Stations.screen(mc) : null;
@@ -145,7 +150,7 @@ public final class Client {
                 if (active && (Lights.configured(CONFIG) || station)) {
                     if (device == null) device = new Device(CONFIG,MIXER);
                     device.health=player==null ? 1 : health(player);
-                    device.menu(Lights.context(screen==null ? "" : screen.getClass().getSimpleName()),station);
+                    device.menu(CONFIG.mode.equals("Context") ? MenuLights.read(screen) : Lights.Context.MENU,station);
                 } else if (device != null) device.tick(Effects.FREE, false);
                 return;
             }
@@ -203,10 +208,12 @@ public final class Client {
             try { charged=(boolean)call(call(stack,"getItem/m_41720_"),"isCharged/m_40932_",stack); }
             catch (NoSuchMethodException ignored) { /* Custom crossbows can use other charge APIs. */ }
         }
-        return FISHING.update(mc,player,stack,ticks,Effects.profile(hand,use,ticks,charged,progress,CONFIG.mining));
+        return FISHING.update(mc,player,stack,ticks,Effects.profile(hand,use,ticks,charged,progress,CONFIG.mining,
+                BowInput.active(player)));
     }
 
     public static void shutdown() {
+        GyroCast.reset();
         input=ControllerInput.OTHER;
         FISHING.reset();
         Fullscreen.restore();

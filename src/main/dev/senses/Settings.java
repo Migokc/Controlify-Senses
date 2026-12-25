@@ -9,7 +9,7 @@ import java.awt.Color;
 final class Settings {
     private static final Path FILE = Path.of("config","controlify-senses.properties");
     volatile float haptics=.48f, speaker=.24f, reverb=.55f, bass=.5f, sharpness=.5f;
-    volatile float fishing=.8f, stations=.8f, stationGyro=0;
+    volatile float fishing=.8f, stations=.8f, stationGyro=0, castGyro=.5f;
     volatile boolean stationCursor=true, keepFullscreen=true;
     volatile float trackpad=1;
     volatile float flight=.55f,blasts=.85f,lightning=.80f;
@@ -49,6 +49,7 @@ final class Settings {
         fishing=gain(p,"fishing",fishing);
         stations=gain(p,"stations",stations);
         stationGyro=gain(p,"stationGyro",stationGyro);
+        castGyro=gain(p,"castGyro",castGyro);
         keepFullscreen=Boolean.parseBoolean(p.getProperty("keepFullscreen","true"));
         stationCursor=Boolean.parseBoolean(p.getProperty("stationCursor","true"));
         trackpad=gain(p,"trackpad",trackpad);
@@ -77,6 +78,7 @@ final class Settings {
         p.setProperty("fishing",""+fishing);
         p.setProperty("stations",""+stations);
         p.setProperty("stationGyro",""+stationGyro);
+        p.setProperty("castGyro",""+castGyro);
         p.setProperty("keepFullscreen",""+keepFullscreen);
         p.setProperty("stationCursor",""+stationCursor);
         p.setProperty("trackpad",""+trackpad);

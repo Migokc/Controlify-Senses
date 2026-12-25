@@ -17,11 +17,11 @@ public final class BoardMotion {
     public float height(Object visible,float y) {
         if (visible!=tool || tool==null) return y;
         double depth=switch (action) {
-            case "CUT","SMASH" -> travel;
+            case "CUT","SMASH","STRIP" -> travel;
             case "PRY" -> -travel;
             case "CHOP" -> returning ? travel-.10 : -travel;
             case "DIG" -> returning ? .10-travel : travel;
-            case "SPLIT" -> returning ? travel : 0;
+            case "SPLIT" -> returning ? travel-.14 : -travel;
             default -> 0;
         };
         return y-(float)depth*12;
@@ -38,7 +38,7 @@ public final class BoardMotion {
         elapsed+=delta.seconds();
         // Consume strokes during an animation so they never fire later when the tool is idle.
         boolean trigger=switch(stroke) {
-            case "CUT" -> press(down,.15,false);
+            case "CUT","STRIP" -> press(down,.15,false);
             case "SMASH" -> {
                 // Allow slow positioning, but reserve the impact for a deliberate strike.
                 if (down>0 && delta.downSpeed()<1.5 && !returning)
@@ -46,12 +46,11 @@ public final class BoardMotion {
                 yield press(down,.10,false);
             }
             case "PRY" -> press(-down,.14,false);
-            case "STRIP" -> press(delta.turn(),.15,true);
             case "CHOP" -> sequence(-down,down,.10,.14,false);
+            case "SPLIT" -> sequence(-down,down,.14,.15,false);
             case "DIG" -> sequence(down,-down,.11,.12,false);
-            case "SNIP" -> sequence(delta.roll(),-delta.roll(),.07,.055,true);
+            case "SNIP" -> press(delta.turn(),.10,true);
             case "GRATE" -> sequence(delta.turn(),-delta.turn(),.11,.11,true);
-            case "SPLIT" -> sequence(delta.roll(),down,.10,.14,true);
             default -> false;
         };
         return trigger && ready;
@@ -59,7 +58,11 @@ public final class BoardMotion {
 
     // Integrate angular travel, never frame counts. Reverse the motion to rearm.
     private boolean press(double delta,double limit,boolean eitherSide) {
-        double lower=eitherSide ? -limit : ("CUT".equals(action) ? -.08 : 0);
+        // Raising the axe must bank the same travel as raising the knife.
+        double lower=eitherSide ? -limit : switch(action) {
+            case "CUT","STRIP" -> -.08;
+            default -> 0;
+        };
         travel=Math.max(lower,Math.min(limit,travel+delta));
         if (returning) {
             if (travel*direction<=limit*.2) {
@@ -89,8 +92,7 @@ public final class BoardMotion {
             }
             return false;
         }
-        // A split always ends downwards, regardless of the direction of the wind-up.
-        travel=Math.max(0,travel+second*("SPLIT".equals(action)?1:direction));
+        travel=Math.max(0,travel+second*direction);
         if (travel<finish) return false;
         returning=false;
         travel=0;

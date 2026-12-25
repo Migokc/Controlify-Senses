@@ -67,15 +67,31 @@ public final class Checks {
         assert tool.height(item,4)<4 : "Slow positioning before a smash";
         assert tool.update(item,"SMASH",new Stations.Motion(.12,0,0,2,.05),true);
         assert tool.update(item,"PRY",up,true);
-        assert tool.update(item,"STRIP",right,true);
+        assert !tool.update(item,"STRIP",right,true);
         assert !tool.update(item,"STRIP",left,true);
-        assert tool.update(item,"STRIP",left,true);
+        assert !tool.update(item,"STRIP",up,true);
+        assert tool.height(item,5)>5;
+        assert !tool.update(item,"STRIP",down,true) : "Ignored the axe lift";
+        assert tool.update(item,"STRIP",down,true) && tool.height(item,5)<5;
+        assert !tool.update(item,"STRIP",down,true);
+        assert !tool.update(item,"STRIP",up,true) && tool.update(item,"STRIP",down,true);
+        var axe=new BoardMotion();
+        var knife=new BoardMotion();
+        for (int n=0;n<3;n++) for (var step:List.of(up,still,down,down,down,up,up,down,down,still)) {
+            assert axe.update(item,"STRIP",step,true)==knife.update(item,"CUT",step,true);
+            assert axe.height(item,5)==knife.height(item,5);
+        }
+        assert !tool.update(item,"SNIP",twist,true) && !tool.update(item,"SNIP",untwist,true);
+        assert tool.update(item,"SNIP",right,true);
+        assert !tool.update(item,"SNIP",left,true) && tool.update(item,"SNIP",left,true);
+        assert !tool.update(item,"SPLIT",twist,true) && !tool.update(item,"SPLIT",down,true);
         for (var test : Map.of("CHOP",List.of(up,down),"DIG",List.of(down,up),
-                "SNIP",List.of(twist,untwist),"GRATE",List.of(right,left),"SPLIT",List.of(twist,down)).entrySet()) {
+                "GRATE",List.of(right,left),"SPLIT",List.of(up,down)).entrySet()) {
             String action=test.getKey();
             var first=test.getValue().get(0);
             var second=test.getValue().get(1);
             assert !tool.update(item,action,first,true);
+            if (action.equals("SPLIT")) assert tool.height(item,5)>5;
             assert !tool.update(item,action,still,true);
             assert tool.update(item,action,second,true) : action;
             assert !tool.update(item,action,still,true);
@@ -100,11 +116,131 @@ public final class Checks {
             b+=Math.abs(fast[i+2]);
             if (i>0) diff+=Math.abs(fast[i+2]-fast[i-2]);
         }
-        assert a>0 && b>3*a && diff<b/2 : "Stirring should give speed-dependent low-frequency noise";
-        System.out.println("Automatic board tools, rearming, ladle roll/pitch, brown noise cap and routing passed");
+        assert a>0 && b>3*a && diff<b/2 : "Expected speed-dependent brown grip noise";
+        barkChecks();
+        System.out.println("Board gestures, strip/knife parity, continuous white scrape and brown stirring passed");
+    }
+
+    private static void barkChecks() {
+        var m=new Mixer();
+        var settings=new Settings();
+        short[] block=new short[512*4];
+        m.strip();
+        short[] trace=new short[32*512*4];
+        long total=0,change=0;
+        int last=0,silent=0;
+        for(int part=0;part<32;part++) {
+            m.render(block,settings,1);
+            System.arraycopy(block,0,trace,part*block.length,block.length);
+            for(int i=0;i<block.length;i+=4) {
+                int grip=block[i+2], frame=part*512+i/4;
+                assert block[i]==0 && block[i+1]==0 && grip==block[i+3];
+                if (frame<70*48 || frame>=270*48) assert grip==0;
+                if (frame>=73*48 && frame<267*48 && frame%16==0) {
+                    total+=Math.abs(grip);
+                    change+=Math.abs(grip-last);
+                    last=grip;
+                    silent=grip==0 ? silent+1 : 0;
+                    assert silent<3 : "Unexpected gap in bark scrape";
+                }
+            }
+        }
+        assert total>0 && change>total : "Scrape must be white noise";
+        short[] next=new short[trace.length];
+        var whole=new Mixer();
+        whole.strip();
+        whole.render(next,settings,1);
+        assert Arrays.equals(trace,next) : "Scrape depends on USB/BT packet size";
+        whole.strip();
+        whole.render(next,settings,1);
+        assert !Arrays.equals(trace,next) : "Repeated identical scrape";
+        for(boolean mute:new boolean[]{false,true}) {
+            m.strip();
+            if (mute) settings.stations=0;
+            else m.endTools();
+            for(int i=0;i<32;i++) {
+                m.render(block,settings,1);
+                for(short sample:block) assert sample==0;
+            }
+        }
+    }
+
+    public static final class HandGame {
+        public Object player=new Object(),screen;
+    }
+    public static final class HandAction {
+        final Object actor;
+        Runnable touch;
+        HandAction(Object actor) { this.actor=actor; }
+        public Object player() { return actor; }
+        public String clip() { return "handson_vanilla:frame_turn"; }
+        public void on(String mark,Runnable callback) {
+            assert mark.equals("touch");
+            touch=callback;
+        }
+    }
+    static void hands() throws ReflectiveOperationException {
+        HandGame game=new HandGame();
+        var field=Client.class.getDeclaredField("input");
+        field.setAccessible(true);
+        Object previous=field.get(null);
+        try {
+            field.set(null,ControllerInput.ACTIVE);
+            Stations.observe(game,true);
+            Client.MIXER.clear();
+            HandAction remote=new HandAction(new Object()),self=new HandAction(game.player);
+            Stations.touch(remote);
+            Stations.touch(self);
+            assert remote.touch==null && self.touch!=null;
+            Client.MIXER.render(OUTPUT,CONFIG,1);
+            assert energy(2)+energy(3)==0;
+            self.touch.run();
+            Client.MIXER.render(OUTPUT,CONFIG,1);
+            assert energy(2)>0 && energy(3)>0 && energy(0)+energy(1)==0;
+            Client.MIXER.clear();
+            field.set(null,ControllerInput.KEYBOARD);
+            self.touch.run();
+            Stations.pet(.3f,1);
+            Client.MIXER.render(OUTPUT,CONFIG,1);
+            assert energy(2)+energy(3)==0;
+        } finally {
+            Stations.observe(game,false);
+            field.set(null,previous);
+            Client.MIXER.clear();
+        }
+    }
+    static void kitchen() {
+        var tool=new KitchenMotion();
+        var forward=new Stations.Motion(.15,.1,-.2,2,.05);
+        var back=new Stations.Motion(-.15,-.1,.2,-2,.05);
+        assert tool.roll(forward,8,2,14)==5;
+        assert tool.roll(null,8,2,14)==5;
+        assert tool.roll(forward,8,2,14)==2 && tool.roll(forward,8,2,14)==2;
+        assert tool.roll(back,8,2,14)==5;
+        tool.reset();
+        assert tool.roll(back,14,1,14.5f)==14.5f;
+        tool.reset();
+        tool.circle(forward,0,0,false);
+        assert tool.x()<0 && tool.z()>0 && Math.hypot(tool.x(),tool.z())<=3.60001;
+        tool.reset();
+        tool.circle(forward,0,0,true);
+        assert tool.x()>0 && tool.z()<0;
+        for (int i=0;i<12;i++) tool.circle(back,0,0,true);
+        assert tool.x()<0 && tool.z()>0 && Math.abs(Math.hypot(tool.x(),tool.z())-3.5)<.0001;
+        assert Stations.strokeLevel(-.1f,1)==0 && Stations.strokeLevel(.75f,1)==0;
+        assert Stations.strokeLevel(.3f,1)>.3 && Stations.strokeLevel(1.3f,0)==0;
+        assert Stations.handCue("handson_vanilla:frame_turn").ms()<Stations.handCue("frame_put").ms();
+        assert Stations.handCue("stand_take").hz()>Stations.handCue("stand_put").hz();
+        assert Stations.handCue("unrelated")==null;
+        assert Stations.cue("Custom","roll")!=null && Stations.cue("Custom","pan")!=null;
+        assert AlchemyDrawer.center(9)==null && !AlchemyDrawer.contains(1,1);
+        AlchemyDrawer.update();
+        System.out.println("Bowl, shaker, rolling pin, local touch cues and optional drawer fallback passed");
     }
 
     public static void main(String[] args) throws Exception {
+        kitchen();
+        hands();
         UsePlayer usePlayer=new UsePlayer();
         assert Effects.activeStack(usePlayer)==null;
         for(String active : List.of("bread","shield","bow","crossbow","trident","spear")) {
@@ -115,7 +251,19 @@ public final class Checks {
             assert pair.use().equals(Effects.OFF)==active.equals("bread");
         }
         assert Effects.profile("shield","",0,false,0).equals(Effects.FREE);
+        var swings=Map.of("diamond_sword",new Effects.Trigger(0x25,2,5,2,0),
+                "iron_axe",new Effects.Trigger(0x25,3,6,4,0),
+                "mace",new Effects.Trigger(0x25,3,7,6,0),"copper_spear",Effects.resist(4));
+        for(String weapon:swings.keySet()) {
+            assert Effects.profile(weapon,"",0,false,0).attack().equals(swings.get(weapon));
+            assert Effects.profile(weapon,"",0,false,1).attack()==Effects.OFF;
+            assert Effects.profile(weapon,"",0,false,.02f).attack().equals(Effects.profile("air","",0,false,.02f).attack());
+        }
+        assert Effects.profile("iron_pickaxe","",0,false,0).attack()==Effects.OFF;
+        assert Effects.profile("crossbow","",0,false,0).attack()==Effects.OFF;
+        System.out.println("Target-independent sword, axe, mace and spear swings and mining handoff passed");
         UsbChecks.run();
+        CastChecks.run();
         Fishing fishing=new Fishing();
         Object line=new Object();
         assert fishing.sample(line,"WIND_UP",true,0,false,0,false,false).force()==1;
@@ -192,6 +340,7 @@ public final class Checks {
         assert BowDraw.power(.2f,100)==.2f && BowDraw.power(1,50)==.5f;
         assert BowDraw.power(1,0)==1 && BowDraw.power(1,101)==1;
         assert BowDraw.power(.7f,50)==.5f;
+        BowChecks.run();
         BowUser shooter=new BowUser();
         BowUser other=new BowUser();
         BowDraw.arm(shooter,50);
@@ -296,9 +445,10 @@ public final class Checks {
         Lights.apply(menu,saved,.5f,0,0,Lights.context("PauseScreen"));
         assert (menu[1]&20)==20 && menu[44]==0 && menu[45]==0 && menu[46]==0 && menu[43]==21;
         Lights.apply(menu,saved,.5f,0,0,Lights.context("BlastFurnaceScreen"));
-        assert (menu[44]&255)>(menu[45]&255) && menu[43]==21;
+        assert menu[44]==0x17 && menu[45]==0x17 && menu[46]==0x17 && menu[43]==21;
         Lights.apply(menu,saved,.5f,0,0,Lights.context("CraftingScreen"));
-        assert (menu[45]&255)>(menu[44]&255);
+        assert menu[44]==0x16 && menu[45]==10 && menu[46]==3;
+        MenuChecks.run();
         Lights.apply(menu,saved,1,0,0,Lights.Context.PLAY);
         assert (menu[46]&255)==saved.color.getBlue();
         saved.mode="Solid";
@@ -435,6 +585,17 @@ public final class Checks {
         silent.haptics=0;
         mixer.render(OUTPUT,silent,1);
         assert energy(3)==0;
+        mixer.clear();
+        mixer.rattle();
+        mixer.render(OUTPUT,CONFIG,1);
+        assert energy(0)==0 && energy(1)==0 && energy(2)>0 && energy(3)>0;
+        mixer.clear();
+        Settings quiet=new Settings();
+        quiet.stations=0;
+        mixer.texture(.45f);
+        mixer.rattle();
+        mixer.render(OUTPUT,quiet,1);
+        assert energy(0)+energy(1)+energy(2)+energy(3)==0;
         mixer.clear();
         for (Route route:List.of(Route.SWIM,Route.SPLASH,Route.THROW,Route.TELEPORT)) {
             mixer.clear();

@@ -33,7 +33,9 @@ In singleplayer the client bundle includes the integrated server hook. On a dedi
 
 The first launch creates `config/controlify-senses-server.properties` with `analogBow=true`. To disable the feature, set it to `false` and restart. A server without the matching channel, including a server with analog bows disabled, gets ordinary vanilla shots. Clients can also turn off **Advanced → Senses → Analog bow**.
 
-With a vanilla bow, pull the use trigger (normally L2) and release to shoot. Hold at halfway for a 50% power limit. Full travel still requires the normal 20 ticks for full power. The server applies the lower of the requested fraction and the vanilla power earned by the draw. Fast releases retain the preceding two ticks of pressure to avoid weakening the shot as the trigger springs back. Crossbows, tridents and ordinary mouse shots retain their usual behavior.
+With a vanilla bow, drawing starts at **5% travel** on the use trigger (normally L2). Once started, the draw stays active until you drop below 3%. Interactions such as opening a chest still use the normal button threshold.
+
+**Let go quickly to fire, or ease off slowly to lower the bow without shooting.** A quick release takes about 120 ms or less. Hold at halfway for a 50% power limit. If you lower the draw to a new position, hold it steady for about a tenth of a second before releasing quickly. Full power still requires the normal 20 ticks. The server limits shots to the power earned by the draw. Crossbows, tridents and ordinary mouse shots retain their usual behavior.
 
 ## Bluetooth
 
@@ -60,6 +62,7 @@ Upgrading from 0.1.0? Replace the old Senses jar. Music stays on your main audio
 | `damage`, `steps`, `blocks` | `0.80`, `0.72`, `0.85` | Individual grip levels. |
 | `water`, `throwables` | `0.75`, `0.85` | Water entry, swimming and bubble columns, and thrown items including pearl arrivals. |
 | `fishing` | `0.80` | Grip feedback from your own Hands-On Fishing line. |
+| `castGyro` | `0.50` | Fishing gyro sensitivity. Set to zero to use timed casts. |
 | `stationCursor`, `stationGyro`, `stations` | `true`, `0`, `0.80` | Automatic virtual cursor, motion sensitivity and grip feedback at Diegesis stations. |
 | `trackpad`, `trail` | `1`, `true` | Absolute trackpad pointing and fading cursor copies. Existing positive sensitivity values enable pointing. |
 | `analogBow` | `true` | Allow trigger-controlled draw on supported servers. |
@@ -84,7 +87,20 @@ Adjust **Menu trackpad** and **Cursor trail** in **Advanced → Senses → Contr
 
 ### Context lighting
 
-Configured LEDs initialize on connection and retry after the startup animation. Choose **Advanced → Senses → Lightbar → Context**. During play the lightbar reflects health and damage. Inventory and storage are gray. Crafting, smithing and Diegesis stations are teal. Furnaces, smokers and blast furnaces pulse amber. Enchanting and brewing are purple. Pause blacks out only the lightbar. Other screens use your base color. Set **Player LEDs** separately.
+Choose **Advanced → Senses → Lightbar → Context**. The lightbar follows health and damage during play. Opening Pause fades it to black and resuming fades it back. Screen changes use a **0.5-second sine ease-in-out**. If you switch screens during a fade, the next fade starts at the color you see. Damage flashes immediately in both Health and Context modes and fades with Minecraft's hurt timer. Fuel, brewing and liquid colors keep their own timing within each station. **Player LEDs** stay independent.
+
+| Screen or station | Lightbar at full brightness |
+| --- | --- |
+| Furnace, smoker or blast furnace | Both vanilla and Hands-On menus follow the vanilla flame meter. Orange (`#ff4a00`) fades toward black as the current fuel burns, even between items or with an empty input slot. New fuel restores orange. The light turns dark gray (`#171717`) when the flame goes out. |
+| Crafting table, crafting bowl or cutting board | Dark brown (`#160a03`) |
+| Hands-On cooking pot, mixing bowl, melting pot, vat or Alchemist Cauldron | Matches the visible liquid. Empty pots are dark brown and empty cauldrons are dark plum. |
+| Chiller, oven and palm bar | Ice blue for the chiller, stove orange for the oven and coral for the palm bar. |
+| Brewing stand | Deep purple when idle. Violet shifts toward mint as the brew progresses. |
+| Inventory and storage | Gray |
+| Anvil and smithing table | Steel blue |
+| Trading, enchanting and fishing | Emerald green, violet and deep blue respectively |
+
+Other Diegesis stations default to teal. Unrecognized menus use your base color.
 
 ### Hands-On mods and Diegesis
 
@@ -95,22 +111,48 @@ Install [Diegesis](https://modrinth.com/mod/pyljrXOa) and your chosen station mo
 | [Hands-On Fishing](https://www.curseforge.com/minecraft/mc-mods/hands-on-fishing) | Install Fishing and Diegesis on the client and server | Fitting rod parts, nibbles, strikes, running fish and line breaks |
 | [Hands-On Vanilla](https://modrinth.com/mod/handson-vanilla) | No extra content mod | Slot changes, anvil hits, grindstone use, page turns and pattern selection |
 | [Hands-On Delight](https://modrinth.com/mod/handson-delight/) | Farmer's Delight | Stirring, cuts and skillet tosses |
+| [Hands-On Alchemy](https://www.curseforge.com/minecraft/mc-mods/hands-on-alchemy-irons-alchemist-cauldron) | Iron's Spells 'n Spellbooks | Stirring, splashes, bottle fills and page turns |
 | [Hands-On Furniture](https://modrinth.com/mod/handson-furniture) | [MrCrayfish's Furniture Mod Refurbished](https://www.curseforge.com/minecraft/mc-mods/refurbished-furniture) and Framework | Doors, storage and controls |
 | [Hands-On Let's Do](https://modrinth.com/mod/handson-letsdo) | A supported Let's Do mod and its dependencies, for example Farm & Charm and Architectury | Turning a crank, pressing, drawing liquid and pouring |
 
 1. Open **Advanced → Senses** and leave **Station cursor** on. The Controlify virtual mouse can be used with the stick alone. To add motion, try **Station gyro** at **35%** and save. Higher values move the board tool, ladle and skillet farther for the same hand movement. A small noise filter stays active at every setting. Station gyro defaults to zero and requires a controller with gyro available to Controlify.
 2. Focus the cooking pot and grab the ladle with Controlify's virtual mouse click. Roll the controller side to side and tilt its nose up and down to trace a circle. Turning left or right (yaw) has no effect on stirring.
 3. At the cutting board, aim with the stick or touchpad. Gyro activates as soon as the tool appears. Keep aiming at the mark and use the motion below. With **Station gyro** above zero and a gyro controller active, use motion for board strokes, stirring and skillet tosses. Buttons still grab and release tools, move ingredients and assemble dishes. With mixed input off, switching to keyboard and mouse restores normal station controls. Set **Station gyro** to **0%** to use clicks and cursor controls on the controller too.
-4. Adjust **Station feedback** to feel stirring, cuts, skillet tosses, pouring and controls. The pot uses brown noise that grows with the ladle's actual speed up to the station's swirl limit. The knife uses the cutting sound played by Farmer's Delight, so muting that sound also mutes the cutting feedback.
+4. Adjust **Station feedback** to feel stirring, cuts, skillet tosses, pouring and controls. The cooking pot and Alchemist Cauldron use brown noise that grows with the actual stirring speed up to the station's swirl limit. The knife uses the cutting sound played by Farmer's Delight, so muting that sound also mutes the cutting feedback.
 5. Enable Controlify's **HD Haptics** for inventory navigation. Moving across slots in the Diegesis inventory drawer requests Controlify's own navigation cue. Moving within a single slot should stay quiet.
+
+#### Extra stations and world interactions
+
+These stations appear when you install the matching content mod and its Hands-On integration. Use the cursor to select a tool. With **Station gyro** enabled, use the following motions while holding it.
+
+| Station | Motion | Grip feedback |
+| --- | --- | --- |
+| Extra Delight mixing bowl | Grab the spoon and trace a circle with pitch and roll, as with the cooking pot. | Brown noise follows the spoon's speed. |
+| Extra Delight dough shaping | Pick up the pin and tilt forward and back. Once the sheet is ready, select the cutter, aim with the stick or touchpad and tip the controller down. Lift between cuts. | Rolling texture follows progress. A short tap confirms a cut. |
+| Ube's Delight baking mat | Hold the rolling pin and tip forward and back across the mat. | Rolling texture and a pulse when the roll is submitted. |
+| Beach Party palm bar | Grab the shaker and alternate quick up and down tilts or left and right turns. | The contents rattle on counted reversals, followed by a softer pour. |
+
+The melting pot and vat give small pulses for bubbles and dips. The chiller gives a short pulse for the tray. **Station feedback** also controls petting, item frame placement and rotation, and dressing or undressing armor stands in Hands-On Vanilla. To pet an animal, use an empty main hand and follow the mod's usual interaction rules.
+
+#### Hands-On Alchemy
+
+For Alchemy 1.1.0 with Diegesis beta.29 or beta.30, Senses calls Alchemy's drawer layout functions for the extra inventory rows. Alchemy's older hotbar hook can still log a warning at startup.
+
+Use an empty hand to open the Alchemist Cauldron. Aim with the stick or touchpad to move ingredients, use bottles and browse the recipe book. Alchemy keeps its usual automatic or manual stirring rules.
+
+With **Station gyro** above zero, grab the stirring rod with the virtual mouse. Tap to pick it up and tap again to let go, or hold the button and release it when done. Roll left and right and tip the controller forward and back to trace a circle. Motion follows your view of the pot and stops when you let go. At **0%**, the cursor steers the rod.
+
+The grips follow the rod's speed in the liquid. Splashes, bottle fills, page turns and brewing effects use Alchemy's own sound cues. Adjust **Station feedback** to change their strength.
 
 #### Hands-On Delight skillet
 
 Hold the interaction button on the **handle** to lift the skillet slightly above the stove. Turn left or right to swing the pan, tilt the controller nose up or down to tip it, or roll the controller to lower one side. Flick the nose upward to toss the food. **Keep holding the handle** for more flips. Lower the nose or pause briefly, then flick up again after the skillet's normal cooldown. Sliding or lifting the controller without rotating it has no effect.
 
-The pan smooths out small jolts and holds its angle when you stop rotating. Release the handle and the pan eases back onto the stove over a quarter second. You can grab it again mid-return. When the rim or handle meets a block or you reach a rotation limit, the skillet recoils slightly and springs back. Faster turns give a stronger rebound. These movements are local to your station view. Hands-On Delight handles the actual toss.
+The pan smooths out small jolts and holds its angle when you stop rotating. Release the handle and the pan eases back onto the stove over a quarter second. You can grab it again mid-return. With open space below, the pan can swing as far down as it can to either side. A stove, slab or other block stops the rim or handle at its collision surface.
 
-Both grips give a short tap when the skillet hits a block or reaches a rotation limit. Faster hits feel stronger. Holding the pan against a limit keeps it quiet until the next hit.
+At a block or rotation limit, keep turning the controller to push the skillet back against the spring. As the pan moves back, it can turn up to about 9° farther where the rim and handle have room. You can still tilt or roll the skillet while pressing sideways against a wall. Hold the controller still to keep the angle, or ease back to release the pressure gradually. Faster block impacts give a sharper initial rebound. These movements are local to your station view. Hands-On Delight handles the actual toss.
+
+Both grips give a short tap when the skillet hits a block. Faster hits feel stronger. Holding the pan against a block stays quiet. The built-in rotation limits have only a visual rebound.
 
 The grips also follow the skillet's actual sizzle sound. Tossing food mutes the sizzle in the grips while Minecraft keeps playing the sound normally. A **75 Hz** pulse hits both grips when the food lands and fades over **280 ms**. The sizzle resumes immediately at its normal strength when the toss animation ends. Sizzling and landing also work with button controls when **Station gyro** is zero. **Station feedback** adjusts all three effects.
 
@@ -121,20 +163,28 @@ The recipe determines the action, so the same tool can use different motions. Fo
 | Action | Motion |
 | --- | --- |
 | Cut | Tilt the nose down. Lift it to prepare the next cut. |
-| Chop | Lift the nose first, then swing down. |
-| Strip | Sweep the nose left or right, then return to center. |
+| Chop (axe) | Lift the nose first, then swing down. |
+| Strip (axe) | Use the same downward stroke and lift as the knife. The grips play a continuous 200 ms white-noise scrape while the axe slides down the bark. |
 | Smash | Flick the nose down quickly, then lift to reset. |
 | Dig | Tip down, then scoop up. |
 | Pry | Tilt the nose up, then lower to reset. |
-| Snip | Roll slightly to either side like turning a steering wheel, then roll back. |
-| Split | Roll to either side, then swing the nose down. |
+| Snip | Sweep the nose briefly left or right along the cutting line. Return to center to reset. |
+| Split (axe) | Lift the nose a little higher than for Chop, then swing down. |
 | Grate | Sweep the nose left or right and back in one motion. |
 
 Split and grate require a Hands-On Delight version with those actions. At zero sensitivity the station keeps its usual mouse controls. Other mods using Diegesis' shared screen inherit the cursor.
 
 ### Hands-On Fishing
 
-Use sneak and the use button with a rod blank to fit parts. The station cursor and **Station feedback** apply during assembly. Hold use to charge the cast and release to cast. The use trigger relaxes while you wait. Light taps mark individual nibbles. A stronger tug means the fish took the bait. With a spoon, release use and press again to strike.
+Sneak and use a rod blank to fit parts. The station cursor and **Station feedback** apply during assembly.
+
+With a rigged rod in either hand, hold the **Use trigger** (normally L2) and aim with the stick. Flick forward, or draw to one side and swing back across. The rod follows your wrist. The hook launches automatically as the swing stops, even if you keep L2 held. Both swing speed and how sharply you stop affect distance within the limits of your pole or reel. A small rebound is fine.
+
+Release before starting the fling to cancel. Once the fling is underway, you can let go during the stroke or keep holding through the stop. Release and press again to strike or reel.
+
+**Fishing gyro** in Advanced starts at 50%. Set it to zero for timed casts. Motion casting uses the hand casting channel in Hands-On Fishing 1.2.0. Keyboard and mouse, older versions without that channel and controllers without gyro keep timed casting. Hold Use to charge and release to cast.
+
+The use trigger relaxes while you wait. Light taps mark individual nibbles. A stronger tug means the fish took the bait. With a spoon, release use and press again to strike.
 
 During a fight, reeling resistance follows the tension sent by the mod. Release use to free the trigger. Grip pulses continue when the fish runs. Senses never hooks a fish or reels for you. Adjust **Advanced → Senses → Sound & haptics → Fishing** for the grip cues. The general **Adaptive triggers** switch controls resistance. The vanilla rod throw sound still uses the existing throwable sound setting.
 
@@ -148,7 +198,8 @@ USB speaker and grip audio reopen when you return after at least three seconds a
 
 * Walk on wool, gravel, wood and stone. Short sounds use the decoded sample Minecraft selected, including resource-pack variations, with pitch, gain, alternating grip emphasis and low-frequency filtering. Install [Presence Footsteps Forge](https://modrinth.com/mod/presence-footsteps-forge) separately on a compatible version. Both `presencefootsteps` and `presencefootstepsmono` are recognized.
 * Compare the same block with a fist, a pickaxe and an enchanted pickaxe. Mining resistance begins only while the attack trigger is pressed and Minecraft is breaking the targeted block. Each eligible hit and break starts its own waveform. Instant, creative and unbreakable targets get no mining force.
-* Equip an offhand shield. Eat, open a chest or trade with a villager. Before the pull, the shield adds resistance when it has priority. Edible food while hungry and blocks with interaction handlers keep the trigger free. Conditional modded interactions can defer resistance until the shield rises. A bow, crossbow, trident or spear also needs active item use. A loaded crossbow fired instantly has no sustained use phase. Axe, sword, mace and spear attack profiles are independent of the use trigger.
+* Equip an offhand shield. The use trigger should resist over stone and relax when you can open a chest, eat or trade. An axe frees it when you can strip a log, scrape oxidation or remove wax. Some Minecraft versions give the shield priority unless you sneak. Conditional modded interactions can defer resistance until the shield rises.
+* Swords, axes, maces and spears give the attack trigger their own resistance whether you aim at air, a block or an entity. Once you start mining, resistance follows the block's break time. Bow and crossbow draws, trident throws, spear charges and fishing work without an entity under the crosshair.
 * With [Sound Physics Remastered](https://modrinth.com/mod/sound-physics-remastered) installed, compare a tunnel to a field. Senses reads the source's four reverb sends, direct gain and direct cutoff. The controller gets a filtered approximation. The original OpenAL mix stays intact.
 * Compare fall damage, drowning and fire damage in a test world. Listen for the actual clips and feel the impact pulse. Check the inventory still has its normal feedback. Compare leaves, bare-hand stone and a pickaxe on the same stone.
 * Glide with an elytra and accelerate to feel wind build in the grips. Nearby explosions, firework blasts, thunder and lightning impacts follow the selected sound clips with distance falloff. Sound-based effects depend on the corresponding game audio being enabled.

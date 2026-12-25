@@ -67,22 +67,27 @@ final class Effects {
     }
 
     static Pair profile(String main, String use, int ticks, boolean charged, float progress) {
-        return profile(main,use,ticks,charged,progress,1);
+        return profile(main,use,ticks,charged,progress,1,false);
     }
 
-    static Pair profile(String main, String use, int ticks, boolean charged, float progress, float scale) {
+    private static final Trigger MACE = new Trigger(0x25,3,7,6,0), SWORD = new Trigger(0x25,2,5,2,0),
+            AXE = new Trigger(0x25,3,6,4,0), SPEAR = resist(4);
+
+    private static Trigger melee(String main) {
         String hand = main.toLowerCase(Locale.ROOT);
+        return hand.endsWith("mace") ? MACE : hand.endsWith("sword") ? SWORD
+            : hand.endsWith("_axe") ? AXE : hand.endsWith("spear") ? SPEAR : OFF;
+    }
+
+    static Pair profile(String main, String use, int ticks, boolean charged, float progress, float scale, boolean analog) {
         int force = Math.round(mining(progress)*scale);
         Trigger attack = progress > 0 ? (force == 0 ? OFF : new Trigger(0x21,6-force*5/7,9,force,0))
-            : hand.endsWith("mace") ? new Trigger(0x25, 3, 7, 6, 0)
-            : hand.endsWith("sword") ? new Trigger(0x25, 2, 5, 2, 0)
-            : hand.endsWith("_axe") ? new Trigger(0x25, 3, 6, 4, 0)
-            : hand.endsWith("spear") ? resist(4) : OFF;
+            : melee(main);
         Trigger left = OFF;
         if (use.endsWith("crossbow")) {
             left = charged ? new Trigger(0x25, 3, 5, 4, 0) : resist(2 + Math.min(4, ticks / 5));
         } else if (use.endsWith("bow")) {
-            left = ticks == 20 ? new Trigger(0x26, 3, 9, 3, 32) : resist(1 + Math.min(5, ticks / 4));
+            left = !analog && ticks == 20 ? new Trigger(0x26, 3, 9, 3, 32) : resist(1 + Math.min(5, ticks / 4));
         } else if (use.endsWith("trident")) {
             left = ticks >= 10 ? new Trigger(0x26, 3, 9, 2, 14) : resist(2 + ticks / 3);
         } else if (use.endsWith("shield")) {

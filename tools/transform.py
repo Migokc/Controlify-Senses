@@ -15,6 +15,9 @@ services.mkdir(parents=True, exist_ok=True)
 for name, suffix in [('IMixinService',''),('IGlobalPropertyService','$Properties')]:
     (services/('org.spongepowered.asm.service.'+name)).write_text('TransformCheck'+suffix+'\n')
 cp = os.pathsep.join(map(str, [folder, '.work/mixin.jar', *Path('.work').glob('asm*-9.9.1.jar'), *Path('.work').glob('*bus-*.jar'),
+                               *Path('.work/launch/libraries/org/joml/joml').glob('*/joml-*.jar'),
                                adapter_jar(OUT,loader,VERSION), *targets]))
-subprocess.run(['javac','-proc:none','-cp',cp,'-d',folder,'tools/TransformCheck.java'], check=True)
+# Only the transformer itself needs to compile. Keep instance jars off javac's writable zip filesystem.
+compiler_cp=os.pathsep.join(map(str,['.work/mixin.jar',*Path('.work').glob('asm*-9.9.1.jar')]))
+subprocess.run(['javac','-proc:none','-cp',compiler_cp,'-d',folder,'tools/TransformCheck.java'], check=True)
 subprocess.run(['java','-cp',cp,'TransformCheck',loader, *(['spr'] if len(targets)>2 else [])],check=True)
