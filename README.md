@@ -7,7 +7,7 @@
 Walk from wool onto gravel and feel the change in the grips. Mine stone with your fist, then switch to a pickaxe and feel R2 ease up. Controlify Senses uses the sounds Minecraft actually plays, so a resource pack can change how a block feels.
 
 > **Windows x64 · USB and Bluetooth**<br>
-> Download **0.5.7** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.7/controlify-senses-0.5.7-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.7/controlify-senses-0.5.7-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
+> Download **0.5.8** for [Forge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.8/controlify-senses-0.5.8-forge.jar) or [NeoForge](https://github.com/Migokc/Controlify-Senses/releases/download/v0.5.8/controlify-senses-0.5.8-neoforge.jar). Install **one** jar in your instance's `mods` folder. It includes Controlify and YACL and selects your Minecraft version automatically.
 
 For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remove any separate Controlify 4.1 jar and use the bundled version. [Installation guide](GUIDE.md#install) · [All releases](https://github.com/Migokc/Controlify-Senses/releases)
 
@@ -18,7 +18,7 @@ For legacy NeoForge 1.20.1, use the Forge jar. On NeoForge 26.1 and 26.1.1, remo
 | Feature | In Minecraft |
 | --- | --- |
 | HD haptics | Feel individual footsteps, mining hits, damage, swimming strokes, thrown items and ender pearl arrivals. Elytra wind builds with speed. Blasts and thunder fade with distance. |
-| Adaptive triggers | Melee weapons give each swing weight in air, against blocks and in combat. Mining follows break time. Shields pre-load when blocking is available. Ranged weapons respond during use. |
+| Adaptive triggers | Pull through the resistance to swing a weapon or fire a loaded crossbow. Mining follows break time. [Shields raise at 60% and lower at 50%](GUIDE.md#trigger-travel) when blocking is available. |
 | Controller speaker | Hear player sounds such as taking damage, landing and equipping armor. Music stays on your usual audio device. |
 | Lightbar and player LEDs | [Context lighting](GUIDE.md#context-lighting) follows health, furnace fuel, brewing progress and liquid colors. Pause fades the lightbar to black over half a second. Set the player LEDs separately. |
 | Touchpad | Point anywhere on the pad to reach the corresponding spot on the screen. Touch works even in menus where Controlify's virtual mouse is disabled. The fading cursor trail is optional. |

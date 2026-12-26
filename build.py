@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
 CACHE = Path('.work')
 OUT = Path('dist')
-VERSION = '0.5.7'
+VERSION = '0.5.8'
 PROJECT_NOTICES = ('META-INF/NOTICE.md', 'META-INF/LGPL-3.0.txt', 'META-INF/GPL-3.0.txt')
 INPUTS = {
     'opus.zip': ('https://repo.maven.apache.org/maven2/org/lwjgl/lwjgl-opus/3.4.3/lwjgl-opus-3.4.3-natives-windows.jar', 'fc0e9d025c768912326799f0c3735cfd17ee0626507dbbb0e72bb6131e2baecc'),

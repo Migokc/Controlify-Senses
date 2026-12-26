@@ -10,6 +10,7 @@
              "FrameHandsMixin", "PetGestureMixin", "AlchemyDrawerMixin",
              "CastMotionMixin", "CastLookMixin", "ModernCastLookMixin",
              "HdDriverMixin", "LegacyHdMixin", "BluetoothWarningMixin", "ModernBluetoothWarningMixin",
+             "TriggerBindingMixin", "ModernTriggerMixin",
              "RumbleMixin", "FeedbackMixin", "AdvancedMixin", "ModernSettingsMixin"],
   "injectors": { "defaultRequire": 1 }
 }

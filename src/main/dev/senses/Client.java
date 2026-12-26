@@ -104,6 +104,7 @@ public final class Client {
             boolean active=focused && controllerActive();
             Stations.observe(mc,active);
             if (!active || Stations.screen(mc)!=null || field(mc,"player/f_91074_")==null) {
+                TriggerGate.clear();
                 BowInput.clear();
                 GyroCast.reset();
             }
@@ -138,6 +139,7 @@ public final class Client {
             if (!active || player == null || world == null || mode == null || (boolean)call(mc,"isPaused/m_91104_")
                     || !(boolean)call(field(mc,"mouseHandler/f_91067_"),"isMouseGrabbed/m_91600_")
                     || !(boolean)call(player,"isAlive/m_6084_") || (boolean)call(player,"isSpectator/m_5833_")) {
+                TriggerGate.clear();
                 state = IDLE;
                 SOUNDS.reset();
                 FISHING.reset();
@@ -177,6 +179,7 @@ public final class Client {
             else SOUNDS.reset();
             state = new State(here,mining,audio);
         } catch (IOException | ReflectiveOperationException | RuntimeException | LinkageError e) {
+            TriggerGate.clear();
             disabled = true;
             retryAt=System.nanoTime()+10_000_000_000L;
             Device.log("Client integration interrupted, retrying in 10s: " + e);
@@ -203,16 +206,32 @@ public final class Client {
             if (ticks == 10 && use.endsWith("trident")) MIXER.cue(82,80);
         }
         previousUseTicks = ticks;
-        boolean charged=false;
-        if (use.endsWith("crossbow")) {
-            try { charged=(boolean)call(call(stack,"getItem/m_41720_"),"isCharged/m_40932_",stack); }
-            catch (NoSuchMethodException ignored) { /* Custom crossbows can use other charge APIs. */ }
+        boolean charged=use.endsWith("crossbow") && charged(stack);
+        // A loaded crossbow fires immediately, before isUsingItem ever becomes true.
+        if (CONFIG.triggers && stack==null && use.isEmpty()) {
+            boolean off=!hand.endsWith("crossbow");
+            Object bow=off ? call(player,"getOffhandItem/m_21206_") : main;
+            if ((!off || item(bow).endsWith("crossbow")) && charged(bow)
+                    && Shield.canUse(mc,player,main,hand,bow,off)) {
+                use="crossbow";
+                charged=true;
+            }
         }
-        return FISHING.update(mc,player,stack,ticks,Effects.profile(hand,use,ticks,charged,progress,CONFIG.mining,
-                BowInput.active(player)));
+        Effects.Pair base=Effects.profile(hand,use,ticks,charged,progress,CONFIG.mining,BowInput.active(player));
+        // Keep the same held attack through the change from melee to mining resistance.
+        if (CONFIG.triggers) TriggerGate.update(ControllerInput.selected,Effects.melee(hand),base.use(),CONFIG.swap);
+        else TriggerGate.clear();
+        return FISHING.update(mc,player,stack,ticks,base);
+    }
+
+    private static boolean charged(Object stack) {
+        try { return (boolean)call(call(stack,"getItem/m_41720_"),"isCharged/m_40932_",stack); }
+        catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) { return false; }
     }
 
     public static void shutdown() {
+        TriggerGate.clear();
+        ControllerInput.selected=null;
         GyroCast.reset();
         input=ControllerInput.OTHER;
         FISHING.reset();

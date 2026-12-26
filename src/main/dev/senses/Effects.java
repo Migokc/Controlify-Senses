@@ -71,9 +71,10 @@ final class Effects {
     }
 
     private static final Trigger MACE = new Trigger(0x25,3,7,6,0), SWORD = new Trigger(0x25,2,5,2,0),
-            AXE = new Trigger(0x25,3,6,4,0), SPEAR = resist(4);
+            AXE = new Trigger(0x25,3,6,4,0);
+    static final Trigger SPEAR = resist(4), SHIELD = resist(4);
 
-    private static Trigger melee(String main) {
+    static Trigger melee(String main) {
         String hand = main.toLowerCase(Locale.ROOT);
         return hand.endsWith("mace") ? MACE : hand.endsWith("sword") ? SWORD
             : hand.endsWith("_axe") ? AXE : hand.endsWith("spear") ? SPEAR : OFF;
@@ -91,10 +92,11 @@ final class Effects {
         } else if (use.endsWith("trident")) {
             left = ticks >= 10 ? new Trigger(0x26, 3, 9, 2, 14) : resist(2 + ticks / 3);
         } else if (use.endsWith("shield")) {
-            left = resist(4);
+            left = SHIELD;
         } else if (use.endsWith("spear")) {
             left = resist(2 + Math.min(4, ticks / 3));
         }
         return new Pair(attack, left);
     }
+
 }

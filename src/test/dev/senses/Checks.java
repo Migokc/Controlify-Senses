@@ -308,6 +308,7 @@ public final class Checks {
         assert TouchPath.pixel(.5,1920)==960 && TouchPath.pixel(1,1080)==1079;
         assert TouchPath.pixel(.25,800)==200 && TouchPath.pixel(0,800)==0;
         ShieldChecks.run();
+        TriggerChecks.run();
         InputChecks.run();
         stationTools();
         SkilletChecks.run();

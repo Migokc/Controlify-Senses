@@ -37,10 +37,32 @@ final class Shield {
         };
     }
 
-    // The loader's simulation API includes modded stripping and copper
-    // transformations. Never invoke useOn, which can actually modify the world.
-    private record AxeTools(Constructor<?> context,Object mainHand,Object[] actions) {
-        static AxeTools find() throws ReflectiveOperationException {
+    // Include modded subclasses even when their item IDs don't follow vanilla naming.
+    private enum Tool { AXE, HOE, SHOVEL, OTHER }
+    private static final ClassValue<Tool> toolTypes=new ClassValue<>() {
+        protected Tool computeValue(Class<?> type) {
+            for (Class<?> c=type;c!=null;c=c.getSuperclass()) {
+                switch (c.getName()) {
+                    case "net.minecraft.world.item.AxeItem": return Tool.AXE;
+                    case "net.minecraft.world.item.HoeItem": return Tool.HOE;
+                    case "net.minecraft.world.item.ShovelItem": return Tool.SHOVEL;
+                }
+            }
+            return Tool.OTHER;
+        }
+    };
+    private static Tool tool(Object item,String id) {
+        Tool type=toolTypes.get(item.getClass());
+        if (type!=Tool.OTHER) return type;
+        if (id.endsWith("_axe")) return Tool.AXE;
+        if (id.endsWith("_hoe")) return Tool.HOE;
+        if (id.endsWith("_shovel")) return Tool.SHOVEL;
+        return Tool.OTHER;
+    }
+
+    // Resolve once, then simulate only the actions belonging to the held tool.
+    record ToolActions(Constructor<?> context,Object mainHand,Object[] axe,Object till,Object flatten,Object douse) {
+        static ToolActions find() throws ReflectiveOperationException {
             Class<?> hand=Class.forName("net.minecraft.world.InteractionHand");
             Class<?> ctx=Class.forName("net.minecraft.world.item.context.UseOnContext");
             Constructor<?> constructor=ctx.getConstructor(Class.forName("net.minecraft.world.entity.player.Player"),
@@ -49,15 +71,39 @@ final class Shield {
                     "net.neoforged.neoforge.common.ToolActions","net.minecraftforge.common.ToolActions"}) {
                 try {
                     Class<?> tools=Class.forName(name);
-                    return new AxeTools(constructor,hand.getField("MAIN_HAND").get(null),new Object[]{
+                    Object douse;
+                    try { douse=tools.getField("SHOVEL_DOUSE").get(null); }
+                    catch (NoSuchFieldException legacy) { douse=null; }
+                    return new ToolActions(constructor,hand.getField("MAIN_HAND").get(null),new Object[]{
                             tools.getField("AXE_STRIP").get(null),tools.getField("AXE_SCRAPE").get(null),
-                            tools.getField("AXE_WAX_OFF").get(null)});
+                            tools.getField("AXE_WAX_OFF").get(null)},tools.getField("HOE_TILL").get(null),
+                            tools.getField("SHOVEL_FLATTEN").get(null),douse);
                 } catch (ClassNotFoundException | NoSuchFieldException ignored) {}
             }
-            throw new ClassNotFoundException("Axe tool actions");
+            throw new ClassNotFoundException("Tool actions");
+        }
+
+        boolean applies(Tool tool,Object player,Object hit,Object state,Object level) throws ReflectiveOperationException {
+            Object ctx=context.newInstance(player,mainHand,hit);
+            if (tool==Tool.AXE) return transforms(state,ctx,axe);
+            // The loader checks the actual tilling predicate, including rooted dirt
+            // and modded blocks which don't necessarily require air above them.
+            if (tool==Tool.HOE) return modifies(state,ctx,till);
+            if (((Enum<?>)call(hit,"getDirection/m_82434_")).name().equals("DOWN")) return false;
+            if (modifies(state,ctx,flatten)) {
+                Object above=call(call(hit,"getBlockPos/m_82425_"),"above/m_7494_");
+                if ((boolean)call(level,"isEmptyBlock/m_46859_",above)) return true;
+            }
+            if (douse!=null) return modifies(state,ctx,douse);
+            // Forge and older NeoForge shovels check the lit campfire directly.
+            Object block=call(state,"getBlock/m_60734_");
+            for (Class<?> c=block.getClass();c!=null;c=c.getSuperclass())
+                if (c.getName().equals("net.minecraft.world.level.block.CampfireBlock"))
+                    return (boolean)call(state,"getValue/m_61143_",field(block,"LIT/f_51227_"));
+            return false;
         }
     }
-    private static AxeTools axeTools;
+    static ToolActions tools;
     private static final ClassValue<Boolean> shieldFirst=new ClassValue<>() {
         protected Boolean computeValue(Class<?> type) {
             for (Class<?> c=type;c!=null;c=c.getSuperclass())
@@ -68,7 +114,7 @@ final class Shield {
         }
     };
 
-    // 26.3+ moved axe actions to data components. Query the block providers
+    // 26.3+ moved tool actions to data components. Query the block providers
     // with a separate random source so prediction never advances the world's RNG.
     private static final class Components {
         static final Object transformer=find();
@@ -78,9 +124,7 @@ final class Shield {
         }
     }
 
-    private static boolean componentAction(Object stack,Object level,Object hit) throws ReflectiveOperationException {
-        Object holder=call(stack,"get",Components.transformer);
-        if (holder==null) return false;
+    private static boolean componentAction(Object holder,Object level,Object hit) throws ReflectiveOperationException {
         Object rng=Class.forName("net.minecraft.util.RandomSource").getMethod("create",long.class).invoke(null,0L);
         Object pos=call(hit,"getBlockPos"),face=call(hit,"getDirection");
         for (Object entry:(Iterable<?>)call(call(holder,"value"),"transforms")) {
@@ -91,10 +135,17 @@ final class Shield {
         return false;
     }
 
+    private static boolean modifies(Object state,Object context,Object action) throws ReflectiveOperationException {
+        return call(state,"getToolModifiedState",context,action,true)!=null;
+    }
+
     static boolean transforms(Object state,Object context,Object[] actions) throws ReflectiveOperationException {
-        for (Object action:actions)
-            if (call(state,"getToolModifiedState",context,action,true)!=null) return true;
+        for (Object action:actions) if (modifies(state,context,action)) return true;
         return false;
+    }
+
+    private static boolean isShield(Object stack) throws ReflectiveOperationException {
+        return call(call(stack,"getItem/m_41720_"),"getDescriptionId/m_5524_").toString().endsWith("shield");
     }
 
     static boolean ready(Object mc,Object player,Object main,String hand) {
@@ -103,8 +154,7 @@ final class Shield {
             boolean off=!hand.endsWith("shield");
             if (off) {
                 shield=call(player,"getOffhandItem/m_21206_");
-                Object item=call(shield,"getItem/m_41720_");
-                if (!call(item,"getDescriptionId/m_5524_").toString().endsWith("shield")) return false;
+                if (!isShield(shield)) return false;
             }
             return canUse(mc,player,main,hand,shield,off);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError unavailable) { return false; }
@@ -121,23 +171,25 @@ final class Shield {
             if (kind.equals("ENTITY") && entities.get(call(hit,"getEntity/m_82443_").getClass())) return false;
             boolean onBlock=kind.equals("BLOCK");
             boolean secondary=onBlock && (boolean)call(player,"isSecondaryUseActive/m_36341_");
-            Object state=null;
+            Object state=null,level=null;
             if (onBlock) {
-                state=call(field(mc,"level/f_91073_"),"getBlockState/m_8055_",call(hit,"getBlockPos/m_82425_"));
+                level=field(mc,"level/f_91073_");
+                state=call(level,"getBlockState/m_8055_",call(hit,"getBlockPos/m_82425_"));
                 if (!secondary && blocks.get(call(state,"getBlock/m_60734_").getClass())) return false;
             }
             if (!off || (boolean)call(main,"isEmpty/m_41619_")) return true;
             Object item=call(main,"getItem/m_41720_");
             if ((boolean)call(cooldowns,"isOnCooldown/m_41519_",byStack?main:item)) return true;
-            if (onBlock && hand.endsWith("_axe")) {
-                // Newer vanilla axes yield to an offhand shield unless sneaking.
-                boolean blocking=!secondary && call(call(stack,"getItem/m_41720_"),"getDescriptionId/m_5524_").toString().endsWith("shield");
-                if (Components.transformer!=null)
-                    return blocking || !componentAction(main,field(mc,"level"),hit);
-                if (blocking && shieldFirst.get(item.getClass())) return true;
-                if (axeTools==null) axeTools=AxeTools.find();
-                Object ctx=axeTools.context.newInstance(player,axeTools.mainHand,hit);
-                return !transforms(state,ctx,axeTools.actions);
+            if (onBlock && Components.transformer!=null) {
+                Object holder=call(main,"get",Components.transformer);
+                if (holder!=null) return (!secondary && isShield(stack)) || !componentAction(holder,level,hit);
+            } else if (onBlock) {
+                Tool type=tool(item,hand);
+                if (type!=Tool.OTHER) {
+                    if (!secondary && shieldFirst.get(item.getClass()) && isShield(stack)) return true;
+                    if (tools==null) tools=ToolActions.find();
+                    return !tools.applies(type,player,hit,state,level);
+                }
             }
             String anim=((Enum<?>)call(main,"getUseAnimation/m_41780_")).name();
             if (anim.equals("EAT")) {

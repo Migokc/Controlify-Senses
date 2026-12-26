@@ -17,6 +17,20 @@ When Controlify switches to keyboard and mouse, Senses releases the adaptive tri
 
 Turn on **Mixed Input** in Controlify to keep feedback active while using the keyboard or mouse alongside the selected DualSense. The **Speaker & grip test** and **Preview lights** buttons still work when clicked with a mouse.
 
+## Trigger travel
+
+With **Adaptive triggers** enabled, a light pull lets you feel the resistance before a swing or shot. Reach the press point to act, then ease back to the release point to reset the trigger. A shield stays up between the two points once raised.
+
+| Action | Press | Release |
+| --- | ---: | ---: |
+| Shield, sword, spear melee, loaded crossbow | 60% | 50% |
+| Axe swing | 70% | 60% |
+| Mace swing | 80% | 70% |
+
+Bind attack and use directly to R2 and L2. If you reverse them, enable **Swap L2 and R2** in Senses. The thresholds apply to the selected DualSense. Keyboard, mouse, bow draw and weapon charging keep their own controls.
+
+With a shield in your offhand, aim a hoe at stone and then at tillable dirt. The trigger should stay stiff on stone and relax when the hoe can till. Shovels check for paths and lit campfires. Minecraft versions that prioritize the shield may require sneaking to use the tool.
+
 ## Automatic version selection
 
 The universal jar is a loader service. Leave it in `mods` and start Minecraft normally. It reads the Minecraft version from the loader, reconstructs one matching bundle offline and saves it in `.controlify-senses/` inside the instance. Later launches check the file against its expected hash before reusing it. Removing this cache while the game is closed is safe. Never copy the cached file into `mods`.

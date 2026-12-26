@@ -8,8 +8,10 @@ enum ControllerInput {
     OTHER, KEYBOARD, ACTIVE;
 
     private static boolean modernApi, warned;
+    static Object selected;
 
     static ControllerInput read(ControllerInput previous,boolean focused) {
+        selected=null;
         try {
             Object api;
             try { api=Stations.api(modernApi); }
@@ -18,7 +20,10 @@ enum ControllerInput {
             Object pad=((Optional<?>)call(api,"getCurrentController")).orElse(null);
             ControllerInput next=resolve(api,pad);
             if (next==KEYBOARD && previous!=KEYBOARD) clearRumble(pad);
-            if (next==ACTIVE && focused) ControlifyHd.maintain(pad);
+            if (next==ACTIVE && focused) {
+                ControlifyHd.maintain(pad);
+                selected=pad;
+            }
             return next;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             if (!warned) Device.log("Cannot read Controlify input mode, pausing effects: "+e);
